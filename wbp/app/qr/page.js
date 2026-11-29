@@ -9,7 +9,7 @@ import LinksPage from '@/components/qr/LinksPage';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'World Business Plus — Tous nos liens',
+  title: 'Tous nos liens',
   description: 'WhatsApp, téléphone, site web, catalogue, réseaux sociaux et itinéraire de World Business Plus (Dahua Algérie), Kouba — Alger.',
   alternates: { canonical: '/qr' },
   openGraph: {
