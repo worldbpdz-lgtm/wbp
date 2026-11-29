@@ -427,3 +427,16 @@ a.crm-kpi:hover{transform:none;border-color:var(--line-strong);box-shadow:var(--
 .crm-qr{display:flex;gap:14px;align-items:center}
 .crm-qr img{flex-shrink:0;border-radius:10px;border:1px solid var(--line);background:#fff;padding:6px;image-rendering:pixelated}
 .crm-qr p{margin:0;font-size:13px;line-height:1.55}
+
+/* ---------------------------------------------------------------- Page QR -- */
+.adm-qr-top{display:grid;gap:12px;padding:14px;border-radius:14px;background:#FFF5EF;border:1px solid #FFE0D1;margin-bottom:18px}
+.adm-qr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.adm-qr-stats div{background:#fff;border-radius:12px;padding:10px 12px;display:grid;gap:2px;border:1px solid #F3E2D9}
+.adm-qr-stats b{font-size:22px;font-weight:700;color:#15182B;font-variant-numeric:tabular-nums}
+.adm-qr-stats span{font-size:12px;color:#6B7085}
+.adm-qr-top-list{display:flex;flex-wrap:wrap;gap:6px}
+.adm-qr-h{margin:10px 0 0;font-size:14px;font-weight:650;color:#15182B}
+.adm-qr-toggles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.adm-qr-extra{display:grid;gap:10px;padding:12px;border:1px solid #E7E9F2;border-radius:12px;background:#FAFBFD}
+@media (max-width:640px){.adm-qr-stats{grid-template-columns:1fr 1fr 1fr}.adm-qr-stats b{font-size:18px}}
+.adm-qr-toggles .adm-switch{position:relative}
