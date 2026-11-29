@@ -1,4 +1,5 @@
 'use server';
+import { normalizeLinks } from '@/lib/links';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
@@ -402,15 +403,18 @@ export async function deleteSubscriber(id) {
 // Clés autorisées : la table `settings` est LISIBLE PAR TOUS (le site public en a
 // besoin). N'importe quelle clé arbitraire y deviendrait publique — on s'en tient
 // donc à la liste de ce que le site affiche réellement.
-const SETTING_KEYS = ['whatsapp', 'contact', 'hero', 'popup', 'documents'];
+const SETTING_KEYS = ['whatsapp', 'contact', 'hero', 'popup', 'documents', 'links'];
 
 export async function saveSetting(key, value) {
   await requireAdmin('saveSetting', key);
   if (!SETTING_KEYS.includes(key)) return { ok: false, error: 'Réglage inconnu.' };
+  // Page /qr : chaque lien est vérifié (http/https uniquement, bon domaine pour
+  // chaque réseau) avant d'être rendu public.
+  if (key === 'links') value = normalizeLinks(value);
   const sb = createAdminClient();
   const { error } = await sb.from('settings').upsert({ site: SITE, key: s(key, 60), value, updated_at: new Date().toISOString() }, { onConflict: 'site,key' });
   if (error) return { ok: false, error: friendly(error, 'Ce réglage') };
-  revalidatePath('/admin/settings'); revalidatePath('/', 'layout');
+  revalidatePath('/admin/settings'); revalidatePath('/', 'layout'); revalidatePath('/qr');
   return { ok: true };
 }
 export async function addClient(name) {
