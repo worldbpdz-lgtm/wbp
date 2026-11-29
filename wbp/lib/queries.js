@@ -1,3 +1,4 @@
+import { LINKS_DEFAULTS, normalizeLinks } from '@/lib/links';
 import { createClient, createAdminClient, hasSupabase } from '@/lib/supabase/server';
 import { fallbackCatalog } from '@/lib/fallback-catalog';
 import { PRODUCT_IMAGES } from '@/lib/product-images.generated';
@@ -71,6 +72,17 @@ export async function selectAll(build, { pageSize = PAGE_ROWS, max = 50000 } = {
 }
 
 // Whole catalog. Falls back to the bundled static catalog if Supabase is unset.
+// Marques seules (page /qr) : évite de charger tout le catalogue produits.
+export async function getBrandList() {
+  if (!hasSupabase()) return fallbackCatalog.brands || [];
+  try {
+    const sb = await createClient();
+    const { data, error } = await sb.from('brands').select('*').order('sort');
+    if (error) throw error;
+    return (data || []).map(mapBrand);
+  } catch (e) { console.error('getBrandList error:', e?.message); return []; }
+}
+
 export async function getCatalog() {
   if (!hasSupabase()) return { ...fallbackCatalog, picks: [], bestSellers: [], arrivals: [], source: 'fallback' };
   try {
@@ -186,6 +198,7 @@ const SETTINGS_DEFAULTS = {
   hero: { fr: { title: '', sub: '' }, en: { title: '', sub: '' }, ar: { title: '', sub: '' } },
   popup: POPUP_DEFAULTS,
   documents: DOCUMENT_DEFAULTS,
+  links: LINKS_DEFAULTS,
 };
 
 export async function getSettings() {
@@ -201,6 +214,8 @@ export async function getSettings() {
       hero: map.hero || SETTINGS_DEFAULTS.hero,
       popup: { ...POPUP_DEFAULTS, ...(map.popup || {}) },
       documents: { ...DOCUMENT_DEFAULTS, ...(map.documents || {}) },
+      // Page /qr : nettoyée aussi à la lecture (voir lib/links.js).
+      links: normalizeLinks(map.links || LINKS_DEFAULTS),
     };
   } catch { return { ...SETTINGS_DEFAULTS }; }
 }
