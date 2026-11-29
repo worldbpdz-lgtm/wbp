@@ -31,7 +31,7 @@ export const GROUPS = [
   ] },
   { label: 'Site', items: [
     ['/admin/ai', 'Assistant IA', 'headset', null, 'chatbot whatsapp'],
-    ['/admin/settings', 'Paramètres', 'cog', null, 'réglages contact documents'],
+    ['/admin/settings', 'Paramètres', 'cog', null, 'réglages contact documents qr code liens réseaux sociaux instagram facebook tiktok'],
   ] },
 ];
 

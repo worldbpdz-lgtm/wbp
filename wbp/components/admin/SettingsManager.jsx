@@ -28,7 +28,7 @@ function Saver({ label, onSave }) {
   );
 }
 
-export default function SettingsManager({ settings, clients }) {
+export default function SettingsManager({ settings, clients, qrSection = null }) {
   const router = useRouter();
   const [wa, setWa] = useState(settings.whatsapp || '');
   const [c, setC] = useState({
@@ -101,6 +101,9 @@ export default function SettingsManager({ settings, clients }) {
           refresh(); return r1.ok && r2.ok ? { ok: true } : { ok: false, error: r1.error || r2.error };
         }} />
       </div>
+
+      {/* Page ouverte par le QR code (wbp-dz.com/qr) */}
+      {qrSection}
 
       <div className="adm-card-form" style={{ marginBottom: 18 }}>
         <h2 className="adm-sec-t">Bandeau d’accueil (laisser vide = texte par défaut)</h2>
