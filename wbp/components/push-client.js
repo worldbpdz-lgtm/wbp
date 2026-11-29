@@ -64,11 +64,60 @@ async function api(method, url, body) {
   return { ok: res.ok, status: res.status, json: json || {} };
 }
 
+// Portée de chaque service worker. Le back-office utilise « /admin » (sans
+// barre finale) pour couvrir aussi le tableau de bord, à l'adresse /admin.
+const SW_SCOPE = { '/admin': '/admin', '/mobile': '/mobile' };
+const swScopeOf = (scope) => SW_SCOPE[scope] || '/mobile';
+
+// « Cette personne a activé les notifications sur cet appareil » : retenu pour
+// les réactiver toutes seules après une déconnexion / reconnexion du MÊME
+// compte (la permission du navigateur est déjà accordée, rien n'est demandé).
+// Un autre compte qui se connecte sur le même navigateur ne les reçoit pas.
+const optInKey = (scope) => `wbp.push.optin${scope}`;
+function rememberOptIn(scope, email) { try { if (email) localStorage.setItem(optInKey(scope), String(email).toLowerCase()); } catch { /* stockage bloqué */ } }
+function forgetOptIn(scope) { try { localStorage.removeItem(optInKey(scope)); } catch { /* stockage bloqué */ } }
+function optedIn(scope, email) { try { return !!email && localStorage.getItem(optInKey(scope)) === String(email).toLowerCase(); } catch { return false; } }
+
+// S'abonner exige un service worker ACTIF : à la toute première visite, il
+// vient d'être enregistré et s'installe encore — on attend (10 s au plus).
+async function waitActive(reg, ms = 10000) {
+  if (!reg || reg.active) return reg;
+  const w = reg.installing || reg.waiting;
+  if (!w) return reg;
+  await new Promise((resolve) => {
+    const t = setTimeout(resolve, ms);
+    w.addEventListener('statechange', () => {
+      if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); resolve(); }
+    });
+  });
+  return reg;
+}
+
+/** Enregistre (ou retrouve) le service worker d'une portée. */
+export async function ensureWorker(scope = '/mobile', swUrl = '/sw.js') {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
+  const swScope = swScopeOf(scope);
+  const want = new URL(swScope, window.location.origin).href;
+  const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+  // Ancienne portée « /admin/ » (versions de test) : remplacée par « /admin ».
+  if (scope === '/admin') {
+    for (const r of regs) if (r.scope === `${want}/`) await r.unregister().catch(() => {});
+  }
+  const found = regs.find((r) => r.scope === want);
+  if (found) {
+    try { found.update().catch(() => {}); } catch { /* vérification de mise à jour facultative */ }
+    return found;
+  }
+  return navigator.serviceWorker.register(swUrl, { scope: swScope });
+}
+
 /**
  * @param scope  '/mobile' ou '/admin'
  * @param swUrl  fichier du service worker à enregistrer pour cette portée
+ * @param email  compte connecté — sert à la réactivation automatique (`auto`)
+ * @param auto   réactiver sans rien demander si CE compte les avait activées ici
  */
-export function usePushDevice({ scope = '/mobile', swUrl = '/sw.js' } = {}) {
+export function usePushDevice({ scope = '/mobile', swUrl = '/sw.js', email = null, auto = false } = {}) {
   const [state, setState] = useState('loading');
   const [prefs, setPrefs] = useState(null);
   const [device, setDevice] = useState(null);
@@ -79,9 +128,7 @@ export function usePushDevice({ scope = '/mobile', swUrl = '/sw.js' } = {}) {
 
   const registration = useCallback(async () => {
     if (regRef.current) return regRef.current;
-    const swScope = scope === '/admin' ? '/admin/' : '/mobile';
-    let reg = await navigator.serviceWorker.getRegistration(swScope);
-    if (!reg) reg = await navigator.serviceWorker.register(swUrl, { scope: swScope });
+    const reg = await waitActive(await ensureWorker(scope, swUrl));
     regRef.current = reg;
     return reg;
   }, [scope, swUrl]);
@@ -92,21 +139,31 @@ export function usePushDevice({ scope = '/mobile', swUrl = '/sw.js' } = {}) {
     if (isIos() && !isStandalone()) { setState('ios-install'); return; }
     try {
       const reg = await registration();
-      const sub = await reg.pushManager.getSubscription();
+      let sub = await reg.pushManager.getSubscription();
       const r = await api('GET', `/api/push${sub ? `?endpoint=${encodeURIComponent(sub.endpoint)}` : ''}`);
       if (!r.ok || !r.json.available) { setState('unavailable'); return; }
       keyRef.current = r.json.publicKey;
       setPrefs(r.json.prefs || null);
       setDevice(r.json.device || null);
       if (Notification.permission === 'denied') { setState('denied'); return; }
+      // Reconnexion du même compte : on se réabonne sans rien demander.
+      if (!sub && auto && Notification.permission === 'granted' && optedIn(scope, email)) {
+        try {
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(r.json.publicKey) });
+        } catch { sub = null; }
+      }
       if (!sub || Notification.permission !== 'granted') { setState('off'); return; }
 
-      // Abonnement créé avec d'anciennes clés : on le remplace.
+      // Abonnement créé avec d'anciennes clés : on le remplace (tout seul si
+      // ce compte avait activé les notifications ici).
       const used = bytesToB64(sub.options?.applicationServerKey);
       if (used && used !== r.json.publicKey) {
         await sub.unsubscribe().catch(() => {});
-        setState('off');
-        return;
+        if (!(auto && optedIn(scope, email))) { setState('off'); return; }
+        try {
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(r.json.publicKey) });
+        } catch { setState('off'); return; }
+        r.json.subscribed = false;
       }
       if (!r.json.subscribed) {
         // Abonné côté téléphone mais inconnu du serveur (supprimé, changé de
@@ -120,7 +177,7 @@ export function usePushDevice({ scope = '/mobile', swUrl = '/sw.js' } = {}) {
     } catch {
       setState('unsupported');
     }
-  }, [registration, scope]);
+  }, [registration, scope, auto, email]);
 
   useEffect(() => { refresh(); }, [refresh]);
 
@@ -151,6 +208,7 @@ export function usePushDevice({ scope = '/mobile', swUrl = '/sw.js' } = {}) {
       setPrefs(s.json.prefs || prefs);
       setDevice(s.json.device || null);
       setState('on');
+      rememberOptIn(scope, email);
       // Confirmation immédiate que toute la chaîne fonctionne.
       api('POST', '/api/push/test', { endpoint: sub.endpoint }).catch(() => {});
       return true;
@@ -160,7 +218,7 @@ export function usePushDevice({ scope = '/mobile', swUrl = '/sw.js' } = {}) {
     } finally {
       setBusy(false);
     }
-  }, [registration, scope, prefs]);
+  }, [registration, scope, prefs, email]);
 
   const disable = useCallback(async () => {
     setBusy(true);
@@ -171,10 +229,11 @@ export function usePushDevice({ scope = '/mobile', swUrl = '/sw.js' } = {}) {
         await api('DELETE', '/api/push', { endpoint: sub.endpoint }).catch(() => {});
         await sub.unsubscribe().catch(() => {});
       }
+      forgetOptIn(scope);   // choix explicite : pas de réactivation automatique
       setState('off');
       return true;
     } finally { setBusy(false); }
-  }, [registration]);
+  }, [registration, scope]);
 
   const savePrefs = useCallback(async (next) => {
     setPrefs(next);
@@ -199,11 +258,15 @@ export function usePushDevice({ scope = '/mobile', swUrl = '/sw.js' } = {}) {
   return { state, prefs, device, busy, error, enable, disable, savePrefs, test, refresh };
 }
 
-/** Désabonne CET appareil (déconnexion) — un téléphone prêté ne reçoit plus rien. */
+/**
+ * Désabonne CET appareil (déconnexion) — un téléphone prêté ne reçoit plus rien.
+ * Le choix « activées » reste retenu pour ce compte : à sa prochaine connexion
+ * ici, les notifications reviennent toutes seules (voir `auto`).
+ */
 export async function forgetThisDevice(scope = '/mobile') {
   try {
     if (!pushSupported()) return;
-    const reg = await navigator.serviceWorker.getRegistration(scope === '/admin' ? '/admin/' : '/mobile');
+    const reg = await navigator.serviceWorker.getRegistration(swScopeOf(scope));
     const sub = await reg?.pushManager.getSubscription();
     if (!sub) return;
     await api('DELETE', '/api/push', { endpoint: sub.endpoint }).catch(() => {});

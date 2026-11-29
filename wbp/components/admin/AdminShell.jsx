@@ -4,11 +4,16 @@ import { usePathname } from 'next/navigation';
 import AdminNav from '@/components/AdminNav';
 import AdminTopbar from '@/components/admin/AdminTopbar';
 import CommandPalette from '@/components/admin/CommandPalette';
+import { AdminAppProvider } from '@/components/admin/AdminApp';
+import AppInstallCta from '@/components/admin/AppInstallCta';
 
 // ============================================================================
 // Coquille du back-office : menu latéral + barre du haut + palette (Ctrl/⌘+K).
 // L'état « menu réduit » est gardé dans un cookie, relu par le serveur : la
 // page s'affiche directement dans la bonne largeur, sans saut au chargement.
+// AdminAppProvider en fait l'application de bureau « WBP Admin » (notifications,
+// installation, service worker) ; le bandeau d'installation n'apparaît que sur
+// le tableau de bord.
 // ============================================================================
 
 const COOKIE = 'wbp_adm_side';
@@ -46,15 +51,20 @@ export default function AdminShell({ counts, email, name, mini: initialMini = fa
   }, []);
 
   return (
-    <div className={`adm${mini ? ' mini' : ''}${navOpen ? ' nav-open' : ''}`}>
-      <AdminNav counts={counts} mini={mini} onToggleMini={toggleMini} onNavigate={() => setNavOpen(false)} />
-      {navOpen && <div className="adm-scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
-      <div className="adm-col">
-        <AdminTopbar counts={counts} email={email} name={name} onMenu={() => setNavOpen(true)} onSearch={() => setPalette(true)} />
-        <main className="adm-main" id="adm-main">{children}</main>
+    <AdminAppProvider email={email}>
+      <div className={`adm${mini ? ' mini' : ''}${navOpen ? ' nav-open' : ''}`}>
+        <AdminNav counts={counts} mini={mini} onToggleMini={toggleMini} onNavigate={() => setNavOpen(false)} />
+        {navOpen && <div className="adm-scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
+        <div className="adm-col">
+          <AdminTopbar counts={counts} email={email} name={name} onMenu={() => setNavOpen(true)} onSearch={() => setPalette(true)} />
+          <main className="adm-main" id="adm-main">
+            {pathname === '/admin' && <AppInstallCta />}
+            {children}
+          </main>
+        </div>
+        <CommandPalette open={palette} onClose={() => setPalette(false)} />
+        {overlay}
       </div>
-      <CommandPalette open={palette} onClose={() => setPalette(false)} />
-      {overlay}
-    </div>
+    </AdminAppProvider>
   );
 }

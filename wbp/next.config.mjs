@@ -90,6 +90,19 @@ const nextConfig = {
         source: '/admin-sw.js',
         headers: [{ key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' }],
       },
+      // App de bureau « WBP Admin » : manifeste toujours relu (nom, icônes et
+      // raccourcis à jour dès le déploiement), écran hors connexion non indexé.
+      {
+        source: '/wbp-admin.webmanifest',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+      {
+        source: '/admin-offline.html',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      },
     ];
   },
 };

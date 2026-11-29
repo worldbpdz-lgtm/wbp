@@ -1,0 +1,27 @@
+{
+  "name": "WBP Admin — World Business Plus",
+  "short_name": "WBP Admin",
+  "description": "Back-office World Business Plus : commandes, devis, messages, clients et catalogue, avec les notifications sur l'ordinateur.",
+  "id": "/admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] },
+  "background_color": "#F6F7F9",
+  "theme_color": "#F6F7F9",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/admin-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Commandes", "short_name": "Commandes", "description": "Commandes à confirmer et en cours", "url": "/admin/orders", "icons": [{ "src": "/admin-sc-orders.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Demandes de devis", "short_name": "Devis", "description": "Nouvelles demandes de devis", "url": "/admin/quotes", "icons": [{ "src": "/admin-sc-quotes.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Messages", "short_name": "Messages", "description": "Questions reçues sur le site", "url": "/admin/messages", "icons": [{ "src": "/admin-sc-messages.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Nouvelle commande", "short_name": "Nouvelle", "description": "Saisir une commande reçue par téléphone ou WhatsApp", "url": "/admin/orders/new", "icons": [{ "src": "/admin-sc-new.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Notifications", "short_name": "Notifications", "description": "Toutes les notifications et leurs réglages", "url": "/admin/notifications", "icons": [{ "src": "/admin-sc-bell.png", "sizes": "96x96", "type": "image/png" }] }
+  ]
+}

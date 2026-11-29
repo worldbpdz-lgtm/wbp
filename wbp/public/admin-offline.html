@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F7F9">
+<title>WBP Admin — Pas de connexion</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; padding: 24px; background: #F6F7F9; color: #0F1115;
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .card { width: 100%; max-width: 420px; background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 32px 28px; text-align: center; }
+  img { width: 64px; height: 64px; border-radius: 15px; }
+  h1 { font-size: 19px; margin: 18px 0 6px; font-weight: 650; letter-spacing: -.01em; }
+  p { margin: 0 0 20px; color: #4A5060; }
+  button { appearance: none; border: 0; border-radius: 10px; background: #FF5A1F; color: #fff; font: inherit; font-weight: 600;
+    padding: 10px 18px; cursor: pointer; }
+  button:hover { background: #E04A12; }
+  button:focus-visible { outline: 3px solid rgba(255, 90, 31, .35); outline-offset: 2px; }
+  small { display: block; margin-top: 16px; color: #8A90A0; font-size: 12.5px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #E0533D; margin-right: 6px; vertical-align: 1px; }
+</style>
+</head>
+<body>
+  <main class="card" role="main">
+    <img src="/admin-icon-192.png" alt="">
+    <h1>Pas de connexion Internet</h1>
+    <p>WBP Admin se reconnecte tout seul dès le retour du réseau. Les commandes, devis et messages reçus entre-temps vous seront notifiés.</p>
+    <button type="button" id="retry">Réessayer</button>
+    <small><span class="dot" aria-hidden="true"></span><span id="state">Hors ligne</span></small>
+  </main>
+  <script>
+    (function () {
+      var reload = function () { location.reload(); };
+      document.getElementById('retry').addEventListener('click', reload);
+      window.addEventListener('online', function () {
+        document.getElementById('state').textContent = 'Connexion retrouvée…';
+        setTimeout(reload, 600);
+      });
+      // Certains réseaux reviennent sans déclencher « online » : on réessaie
+      // discrètement toutes les 20 secondes.
+      setInterval(function () { if (navigator.onLine) reload(); }, 20000);
+    })();
+  </script>
+</body>
+</html>

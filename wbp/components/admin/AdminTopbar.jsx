@@ -7,6 +7,8 @@ import { crumbsOf } from '@/components/admin/nav-model';
 import { signOutAction } from '@/app/admin/actions';
 import { markNotificationsRead } from '@/app/admin/crm-actions';
 import { ago } from '@/lib/dates';
+import { forgetThisDevice, setAppBadge } from '@/components/push-client';
+import { useAdminApp } from '@/components/admin/AdminApp';
 
 // ============================================================================
 // Barre du haut du back-office : fil d'Ariane, recherche (Ctrl/⌘ + K),
@@ -89,10 +91,21 @@ function NotifMenu({ unread = 0 }) {
   );
 }
 
+// Déconnexion : CET ordinateur cesse d'abord de recevoir les notifications
+// (un poste partagé ne prévient plus personne), puis la session se ferme. Le
+// même compte les retrouvera toutes seules à sa prochaine connexion ici.
+async function signOutHere() {
+  try { await forgetThisDevice('/admin'); } catch { /* la déconnexion passe avant tout */ }
+  setAppBadge(0);
+  await signOutAction();
+}
+
 function UserMenu({ email, name }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useDismiss(open, setOpen, ref);
+  const app = useAdminApp();
+  const install = app?.install;
   const initial = String(name || email || '?').trim().charAt(0).toUpperCase();
   return (
     <div className="tb-wrap" ref={ref}>
@@ -104,8 +117,17 @@ function UserMenu({ email, name }) {
             <Link className="tb-menu-item" href="/admin/notifications" onClick={() => setOpen(false)}><Icon name="bell" size={16} /> Notifications</Link>
             <Link className="tb-menu-item" href="/admin/settings" onClick={() => setOpen(false)}><Icon name="cog" size={16} /> Paramètres du site</Link>
             <a className="tb-menu-item" href="/" target="_blank" rel="noreferrer"><Icon name="globe" size={16} /> Voir le site</a>
+            {install?.ready && !install.inApp && (
+              install.phone ? (
+                <Link className="tb-menu-item" href="/mobile" onClick={() => setOpen(false)}><Icon name="phone" size={16} /> App mobile WBP</Link>
+              ) : install.canPrompt ? (
+                <button type="button" className="tb-menu-item" onClick={() => { setOpen(false); install.install(); }}><Icon name="download" size={16} /> Installer l’application</button>
+              ) : (
+                <Link className="tb-menu-item" href="/admin/notifications" onClick={() => setOpen(false)}><Icon name="monitor" size={16} /> {install.installed ? 'Application installée' : 'Application de bureau'}</Link>
+              )
+            )}
             <div className="tb-sep" />
-            <form action={signOutAction}>
+            <form action={signOutHere}>
               <button type="submit" className="tb-menu-item danger"><Icon name="logout" size={16} /> Se déconnecter</button>
             </form>
           </div>

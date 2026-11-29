@@ -5,14 +5,15 @@
 //   • une alerte s'affiche en bas à droite pour chaque nouvelle demande, avec
 //     un petit son (désactivable dans /admin/notifications) ;
 //   • le titre de l'onglet affiche le nombre de demandes à traiter : on le
-//     voit même depuis un autre onglet ;
+//     voit même depuis un autre onglet ; l'icône de l'app installée (barre des
+//     tâches Windows, Dock du Mac) affiche le même nombre en pastille ;
 //   • quand les compteurs changent, la page est rafraîchie (pastilles du menu,
 //     listes) — sans perdre ce qui est en cours de saisie.
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/primitives';
-import { useNotificationFeed } from '@/components/push-client';
+import { useNotificationFeed, setAppBadge } from '@/components/push-client';
 
 const ICON = { order: 'cart', quote: 'receipt', message: 'mail', review: 'star', team: 'user' };
 export const SOUND_KEY = 'wbp.admin.sound';
@@ -68,9 +69,11 @@ export default function AdminLive({ initialCounts }) {
     if (key !== seen.current && key !== was) { seen.current = key; router.refresh(); }
   }, [data, initialCounts, router]);
 
-  // « (3) Commandes — Admin » dans le titre de l'onglet.
+  // « (3) Commandes — Admin » dans le titre de l'onglet, et la pastille de
+  // l'icône de l'app (sans effet si l'app n'est pas installée).
   useEffect(() => {
     const n = data?.counts?.total ?? initialCounts?.total ?? 0;
+    setAppBadge(n);
     const apply = () => {
       const t = document.title.replace(/^\(\d+\)\s*/, '');
       baseTitle.current = t;

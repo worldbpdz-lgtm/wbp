@@ -11,7 +11,7 @@ import PrintDocument from '@/components/admin/crm/PrintDocument';
 // ============================================================================
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Document — WBP', robots: { index: false } };
+export const metadata = { title: { absolute: 'Document — WBP' }, robots: { index: false } };
 
 export default async function MobilePrintPage({ params }) {
   const { kind, id } = await params;

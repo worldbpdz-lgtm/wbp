@@ -85,12 +85,59 @@ Chaque membre de l'équipe, une fois, sur son téléphone :
 **Android** : ouvrir `/mobile` dans Chrome (installer l'app est conseillé),
 puis même étape 4.
 
-**Ordinateur** : `/admin/notifications` → « Activer » (Chrome, Edge, Firefox).
+**Ordinateur** : installer l'application de bureau **WBP Admin** (section 2 bis).
 
 Réglages par appareil (cloche → « Me prévenir pour ») : nouvelles commandes,
 demandes de devis, messages, avis à modérer, activité de l'équipe. Le chiffre
 sur l'icône de l'app = demandes à traiter. Se déconnecter coupe les
 notifications de ce téléphone (un téléphone prêté ne reçoit plus rien).
+
+---
+
+## 2 bis. Application de bureau « WBP Admin » (Windows et Mac)
+
+Le back-office s'installe comme une vraie application : fenêtre à part, icône
+dans la barre des tâches (Windows) ou le Dock (Mac), entrée dans le menu
+Démarrer, et une alerte du système à chaque commande, devis ou message, même
+application fermée.
+
+**Installer (une fois par ordinateur)**
+1. Ouvrir `https://wbp-dz.com/admin` dans **Chrome** ou **Edge** et se connecter.
+2. Tableau de bord → bandeau « Installez WBP Admin » → **Installer l'application**
+   (ou l'icône « Installer » à droite de la barre d'adresse).
+   Sur Mac avec Safari : menu **Fichier → Ajouter au Dock**.
+3. Dans l'app : **Activer les notifications** (même bandeau, ou
+   `/admin/notifications`) et accepter. Une notification de test arrive.
+
+**Au quotidien**
+- Nouvelle commande ou demande de devis : l'alerte reste à l'écran jusqu'au
+  clic ; le clic ouvre la commande ou le devis dans l'app.
+- L'icône de l'app affiche le nombre de demandes à traiter.
+- App au premier plan : alerte dans l'app avec un « ding », sans alerte
+  système en double.
+- Clic droit sur l'icône : **Commandes**, **Devis**, **Messages**,
+  **Nouvelle commande**, **Notifications**.
+- Hors connexion : écran « Pas de connexion », qui se recharge tout seul.
+- Se déconnecter coupe les alertes de cet ordinateur ; elles reviennent toutes
+  seules quand la **même personne** se reconnecte (un autre compte doit les
+  activer lui-même).
+
+**Si aucune alerte n'apparaît**
+- Windows : « Ne pas déranger » désactivé, et Paramètres → Système →
+  Notifications → WBP Admin (ou Chrome / Edge) autorisé.
+- Mac : « Concentration » désactivé, et Réglages → Notifications → WBP Admin.
+- Chrome / Edge doivent pouvoir tourner en arrière-plan (réglage des
+  applications en arrière-plan, activé par défaut). PC éteint ou en veille :
+  les alertes arrivent au réveil (jusqu'à 24 h).
+- Firefox ne sait pas installer d'application : utiliser Chrome ou Edge.
+
+**Téléphones** : l'app mobile WBP (section 2). Le back-office ouvert sur un
+téléphone y renvoie, et `/admin/notifications` affiche un QR code à scanner
+pour l'installer (il pointe vers `https://wbp-dz.com/mobile` —
+`public/mobile-app-qr.png`, à régénérer si le domaine change).
+
+**Sécurité** : l'app ne garde aucune commande, aucun client ni aucun prix sur
+l'ordinateur ; seuls l'écran hors connexion et l'icône sont en cache.
 
 ---
 
@@ -189,5 +236,13 @@ commande manuelle, impression, compte propriétaire en lecture seule, toutes les
 pages du back-office (ordinateur et téléphone) sans erreur, et une
 notification push **réellement chiffrée** reçue et déchiffrée par un faux
 service push (signature VAPID vérifiée, abonnement expiré supprimé).
+
+Application de bureau WBP Admin : manifeste reconnu par Chrome (installable,
+aucune erreur), service worker sur `/admin`, bandeau d'installation,
+abonnement de l'ordinateur et notification de test chiffrée reçue, alerte dans
+l'app au premier plan et alerte système sinon (qui reste affichée pour une
+commande ou un devis), clic qui ouvre la bonne page, raccourcis, écran hors
+connexion, déconnexion → plus d'alertes, reconnexion → alertes rétablies pour
+la même personne uniquement ; l'app mobile fonctionne comme avant.
 
 La base de production n'a pas été modifiée.
