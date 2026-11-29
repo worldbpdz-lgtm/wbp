@@ -327,7 +327,11 @@ export async function trackEvent({ type, path, productId, sessionId } = {}) {
       ? await guard('track', { limit: 40, windowMs: 60_000, subject: sid })
       : await guard('track-ip', { limit: 600, windowMs: 60_000 });
     if (limited) return { ok: false, stored: false, rateLimited: true };
-    const t = type === 'product_view' ? 'product_view' : 'page_view';
+    // 'qr_click' : bouton touché sur la page /qr (path = '/qr#whatsapp'…).
+    // Les tableaux de bord existants ne comptent que page_view / product_view :
+    // ces clics ne gonflent donc pas les statistiques de visites.
+    const t = ['product_view', 'qr_click'].includes(type) ? type : 'page_view';
+    if (t === 'qr_click' && !/^\/qr#[a-z0-9_-]{1,40}$/.test(String(path || ''))) return { ok: false, stored: false };
     const { headers } = await import('next/headers');
     const h = await headers();
     const ua = h.get('user-agent') || '';
