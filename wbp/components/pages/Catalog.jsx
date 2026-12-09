@@ -3,6 +3,7 @@ import React from 'react';
 import { useApp } from '@/components/ctx';
 import { Reveal, Icon, Stars, fmtRating } from '@/components/primitives';
 import ProductCard from '@/components/ProductCard';
+import Go from '@/components/Go';
 import { brandLogo } from '@/lib/logos';
 import { subcatsFor, subcatById, resolveSubcat, countSubcats } from '@/lib/subcategories';
 
@@ -39,9 +40,8 @@ export default function Catalog() {
   // Un sous-type qui n'existe pas (URL bricolée, catégorie changée) est ignoré.
   const subFilter = activeSub && (subCounts[activeSub.id] || 0) > 0 ? activeSub.id : null;
 
-  // Changer de catégorie remet toujours le sous-type à zéro : « adressable »
-  // n'a aucun sens une fois qu'on est passé sur « Vidéosurveillance ».
-  const pickCat = React.useCallback((id) => { setCat(id); setSub('all'); }, []);
+  // Changer de catégorie passe désormais par un lien (nouvelle URL) : le
+  // sous-type repart de zéro avec la page, comme avant.
 
   let list = wbp.products.filter((p) => {
     if (cat !== 'all' && p.cat !== cat) return false;
@@ -73,11 +73,13 @@ export default function Catalog() {
     <div className="cat-filters">
       <div className="filt-block">
         <h4>{t('categories')}</h4>
-        <button className={`filt-opt ${cat === 'all' ? 'on' : ''}`} onClick={() => pickCat('all')}>{t('all_categories')}<span>{wbp.products.length}</span></button>
+        {/* Liens réels vers les pages catégorie : Google les suit, le visiteur
+            garde une URL partageable pour chaque gamme. */}
+        <Go to="catalog" className={`filt-opt ${cat === 'all' ? 'on' : ''}`} aria-current={cat === 'all' ? 'page' : undefined}>{t('all_categories')}<span>{wbp.products.length}</span></Go>
         {wbp.categories.map((c) => (
-          <button key={c.id} className={`filt-opt ${cat === c.id ? 'on' : ''}`} onClick={() => pickCat(c.id)}>
+          <Go key={c.id} to="catalog" params={{ cat: c.id }} className={`filt-opt ${cat === c.id ? 'on' : ''}`} aria-current={cat === c.id ? 'page' : undefined}>
             <Icon name={c.icon} size={16} />{c[lang]}<span>{wbp.products.filter((p) => p.cat === c.id).length}</span>
-          </button>
+          </Go>
         ))}
       </div>
       <div className="filt-block">
@@ -90,7 +92,7 @@ export default function Catalog() {
           ))}
         </div>
       </div>
-      <button className="filt-clear" onClick={() => { pickCat('all'); setBrand('all'); setMinRating(0); setQ(''); }}>
+      <button className="filt-clear" onClick={() => { setMinRating(0); setQ(''); if (cat !== 'all' || brand !== 'all' || route.params.q) nav('catalog'); }}>
         <Icon name="close" size={14} /> {t('clear')}
       </button>
     </div>
@@ -127,23 +129,23 @@ export default function Catalog() {
           <Icon name="chevleft" size={16} />
         </button>
         <div className="brand-bar-chips" ref={brandRowRef} onScroll={syncBrandScroll}>
-        <button className={`brand-chip brand-chip-all ${brand === 'all' ? 'on' : ''}`} onClick={() => setBrand('all')} aria-pressed={brand === 'all'}>
+        <Go to="catalog" params={{ cat: cat !== 'all' ? cat : undefined }} className={`brand-chip brand-chip-all ${brand === 'all' ? 'on' : ''}`} aria-current={brand === 'all' ? 'page' : undefined}>
           <span className="brand-chip-plate brand-chip-mark"><Icon name="layers" size={15} /></span>
           <span className="brand-chip-name">{t('all_brands')}</span>
           <span className="brand-chip-n">{wbp.products.length}</span>
-        </button>
+        </Go>
         {wbp.brands.map((b) => {
           const logo = brandLogo(b);
           const n = wbp.products.filter((p) => p.brand === b.id).length;
           return (
-            <button key={b.id} className={`brand-chip ${brand === b.id ? 'on' : ''}`} style={{ '--bc': b.color }}
-              onClick={() => setBrand(b.id)} title={b.name} aria-pressed={brand === b.id}>
+            <Go key={b.id} to="catalog" params={{ brand: b.id, cat: cat !== 'all' ? cat : undefined }} className={`brand-chip ${brand === b.id ? 'on' : ''}`} style={{ '--bc': b.color }}
+              title={b.name} aria-current={brand === b.id ? 'page' : undefined}>
               {logo
                 ? <span className="brand-chip-plate"><img src={logo} alt="" loading="lazy" /></span>
                 : <span className="brand-chip-plate brand-chip-mark">{(b.short || b.name).slice(0, 2)}</span>}
               <span className="brand-chip-name">{b.name}</span>
               <span className="brand-chip-n">{n}</span>
-            </button>
+            </Go>
           );
         })}
         </div>
@@ -159,7 +161,8 @@ export default function Catalog() {
       <div className="cat-hero">
         <div className="wrap">
           <nav className="crumbs">
-            <button onClick={() => nav('home')}>{t('nav_home')}</button><Icon name="chevright" size={13} />
+            <Go to="home">{t('nav_home')}</Go><Icon name="chevright" size={13} />
+            {(activeCat || brand !== 'all') && (<><Go to={route.params.brandPage ? 'brands' : 'catalog'}>{route.params.brandPage ? t('nav_brands') : t('nav_catalog')}</Go><Icon name="chevright" size={13} /></>)}
             {subFilter
               ? (<><button onClick={() => setSub('all')}>{heroTitle}</button><Icon name="chevright" size={13} /><span>{activeSub[lang] || activeSub.fr}</span></>)
               : <span>{heroTitle}</span>}
@@ -180,9 +183,9 @@ export default function Catalog() {
         <aside className="cat-side">{FilterPanel}</aside>
         <div className="cat-main">
           <div className="catchips">
-            <button className={`catchip ${cat === 'all' ? 'on' : ''}`} onClick={() => pickCat('all')}>{t('all_categories')}</button>
+            <Go to="catalog" className={`catchip ${cat === 'all' ? 'on' : ''}`}>{t('all_categories')}</Go>
             {wbp.categories.map((c) => (
-              <button key={c.id} className={`catchip ${cat === c.id ? 'on' : ''}`} onClick={() => pickCat(c.id)}>{c[lang]}</button>
+              <Go key={c.id} to="catalog" params={{ cat: c.id }} className={`catchip ${cat === c.id ? 'on' : ''}`}>{c[lang]}</Go>
             ))}
           </div>
           {visibleSubs.length > 1 && (

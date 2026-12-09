@@ -1,7 +1,7 @@
 'use client';
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { updateCampaign, sendTestCampaign, sendCampaign, deleteCampaign } from '@/app/admin/actions';
+import { updateCampaign, sendTestCampaign, sendCampaign, deleteCampaign } from '@/app/(main)/admin/actions';
 
 // Styles alignés sur le système de design du back-office (admin-modern.css).
 const box = { border: '1px solid var(--line)', borderRadius: 12, background: '#fff', padding: 16, boxShadow: 'var(--shadow)' };

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { TopBar } from '@/components/mobile/MobileApp';
 import { Icon, fmt } from '@/components/mobile/ui';
 import { Banner, Btn, Confirm, Empty, SearchBar, Sheet, useToast } from '@/components/mobile/form';
-import { deleteProduct, toggleProductActive, toggleProductFeatured } from '@/app/admin/actions';
+import { deleteProduct, toggleProductActive, toggleProductFeatured } from '@/app/(main)/admin/actions';
 
 // ============================================================================
 // Liste des produits (écran de travail principal de l'équipe).

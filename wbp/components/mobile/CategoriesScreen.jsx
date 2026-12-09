@@ -1,7 +1,7 @@
 'use client';
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { updateCategory, deleteCategory } from '@/app/admin/actions';
+import { updateCategory, deleteCategory } from '@/app/(main)/admin/actions';
 import { Icon } from '@/components/mobile/ui';
 import {
   Banner, Btn, Confirm, Empty, NumberInput, SearchBar, Sheet, SubTop, TextInput, useToast,

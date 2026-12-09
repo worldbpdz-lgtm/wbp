@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useApp } from '@/components/ctx';
 import { Icon } from '@/components/primitives';
+import Go from '@/components/Go';
 import { subscribeNewsletter } from '@/app/actions';
 import { CONTACT } from '@/lib/config';
 
@@ -9,7 +10,7 @@ import { CONTACT } from '@/lib/config';
 const fmtPhone = (n = '') => { const d = String(n).replace(/\D/g, ''); return d.length === 12 ? `+${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 8)} ${d.slice(8, 10)} ${d.slice(10)}` : `+${d}`; };
 
 export default function Footer() {
-  const { t, lang, nav, wbp, settings, theme } = useApp();
+  const { t, lang, wbp, settings, theme } = useApp();
   const [sub, setSub] = useState(false);
   const [already, setAlready] = useState(false);
   const [sending, setSending] = useState(false);
@@ -19,10 +20,10 @@ export default function Footer() {
     <footer className="ftr">
       <div className="ftr-top">
         <div className="ftr-brand">
-          <button className="logo logo-ftr" onClick={() => nav('home')}>
+          <Go to="home" className="logo logo-ftr" aria-label="World Business Plus">
             <img className="logo-img" src={theme === 'light' ? '/logos/wbp1.png' : '/logos/wbp.png'} alt="World Business Plus" width={40} height={40} />
             <span className="logo-txt"><b>World Business</b><i>Plus</i></span>
-          </button>
+          </Go>
           <p className="ftr-slogan">{t('foot_tag')}</p>
           <div className="ftr-contact">
             <a href={`https://wa.me/${wbp.WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="ftr-wa"><Icon name="whatsapp" size={16} /> {fmtPhone(wbp.WHATSAPP)}</a>
@@ -33,16 +34,16 @@ export default function Footer() {
         <div className="ftr-cols">
           <div className="ftr-col">
             <h4>{t('foot_shop')}</h4>
-            {wbp.categories.slice(0, 5).map((c) => (
-              <button key={c.id} onClick={() => nav('catalog', { cat: c.id })}>{c[lang] || c.fr}</button>
+            {wbp.categories.map((c) => (
+              <Go key={c.id} to="catalog" params={{ cat: c.id }}>{c[lang] || c.fr}</Go>
             ))}
           </div>
           <div className="ftr-col">
             <h4>{t('foot_company')}</h4>
-            <button onClick={() => nav('about')}>{t('nav_about')}</button>
-            <button onClick={() => nav('brands')}>{t('nav_brands')}</button>
-            <button onClick={() => nav('contact')}>{t('nav_contact')}</button>
-            <button onClick={() => nav('catalog')}>{t('nav_catalog')}</button>
+            <Go to="about">{t('nav_about')}</Go>
+            <Go to="brands">{t('nav_brands')}</Go>
+            <Go to="contact">{t('nav_contact')}</Go>
+            <Go to="catalog">{t('nav_catalog')}</Go>
           </div>
           <div className="ftr-col ftr-news">
             <h4>{t('foot_newsletter')}</h4>

@@ -27,7 +27,8 @@ const supabaseOrigin = (() => {
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  // Google Analytics 4 (gtag.js) — mesure d'audience et conversions.
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   // Photos produit : dépôt local + Supabase Storage + éventuelles URLs externes
@@ -35,7 +36,7 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "media-src 'self'",
   // Requêtes sortantes du navigateur : Supabase (auth, catalogue) et le site.
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${supabaseOrigin && !supabaseOrigin.endsWith('.supabase.co') ? ` ${supabaseOrigin}` : ''}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com${supabaseOrigin && !supabaseOrigin.endsWith('.supabase.co') ? ` ${supabaseOrigin}` : ''}`,
   // Service workers de l'app mobile et des notifications du back-office.
   "worker-src 'self'",
   "frame-ancestors 'none'",

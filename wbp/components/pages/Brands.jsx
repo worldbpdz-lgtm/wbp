@@ -3,14 +3,15 @@ import React from 'react';
 import { useApp } from '@/components/ctx';
 import { Reveal, Icon } from '@/components/primitives';
 import { brandLogo } from '@/lib/logos';
+import Go from '@/components/Go';
 
 export default function Brands() {
-  const { t, lang, nav, wbp } = useApp();
+  const { t, lang, wbp } = useApp();
   return (
     <main className="page-brands">
       <div className="cat-hero">
         <div className="wrap">
-          <nav className="crumbs"><button onClick={() => nav('home')}>{t('nav_home')}</button><Icon name="chevright" size={13} /><span>{t('nav_brands')}</span></nav>
+          <nav className="crumbs" aria-label="breadcrumb"><Go to="home">{t('nav_home')}</Go><Icon name="chevright" size={13} /><span>{t('nav_brands')}</span></nav>
           <Reveal as="h1" className="cat-hero-title">{t('brands_title')}</Reveal>
           <Reveal as="p" className="cat-hero-sub" delay={80}>{t('brands_sub')}</Reveal>
         </div>
@@ -29,7 +30,7 @@ export default function Brands() {
                     <div><h3>{b.name}</h3><span className="brandx-count">{count} {t('products_count')}</span></div>
                   </div>
                   <p className="brandx-desc">{b.desc[lang] || b.desc.fr}</p>
-                  <button className="brandx-cta" onClick={() => nav('catalog', { brand: b.id })}>{t('view_products')} <Icon name="arrow" size={16} /></button>
+                  <Go to="catalog" params={{ brand: b.id }} className="brandx-cta">{t('view_products')} <Icon name="arrow" size={16} /></Go>
                   <span className="brandx-watermark">{b.short.slice(0, 2)}</span>
                 </div>
               </Reveal>

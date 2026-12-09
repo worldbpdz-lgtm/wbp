@@ -2,9 +2,10 @@
 import React from 'react';
 import { useApp } from '@/components/ctx';
 import { Icon } from '@/components/primitives';
+import Go from '@/components/Go';
 
 export default function BottomNav() {
-  const { t, route, nav, cartCount, setCartOpen } = useApp();
+  const { t, route, cartCount, setCartOpen } = useApp();
   const tabs = [
     { view: 'home', icon: 'home', label: t('nav_home') },
     { view: 'catalog', icon: 'grid', label: t('nav_catalog') },
@@ -13,10 +14,10 @@ export default function BottomNav() {
   return (
     <nav className="botnav" aria-label="Navigation mobile">
       {tabs.map((tb) => (
-        <button key={tb.view} className={`botnav-item ${route.view === tb.view ? 'on' : ''}`} onClick={() => nav(tb.view)}>
+        <Go key={tb.view} to={tb.view} className={`botnav-item ${route.view === tb.view ? 'on' : ''}`}>
           <Icon name={tb.icon} size={21} />
           <span>{tb.label}</span>
-        </button>
+        </Go>
       ))}
       <button className="botnav-item" onClick={() => setCartOpen(true)} aria-label={t('cart')}>
         <span className="botnav-cart">

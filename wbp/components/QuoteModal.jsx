@@ -12,6 +12,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '@/components/ctx';
 import { Icon } from '@/components/primitives';
 import { submitQuote, submitOrder } from '@/app/actions';
+import { trackLead } from '@/components/Tracking';
 import { WILAYAS } from '@/lib/wilayas';
 
 const T = {
@@ -85,6 +86,8 @@ export default function QuoteModal({ onClose, product = null, qty = 1, mode: ini
         : await submitQuote({ ...form, items });
       if (res?.ok) {
         setSent({ kind: mode, number: res.number || null });
+        // Conversion « demande envoyée » (Google Analytics → Google Ads).
+        trackLead({ lead_type: order ? 'order' : 'quote', items: items.length });
         // La demande est partie : on vide le panier (pas pour une demande
         // faite depuis une fiche produit, qui n'a pas touché au panier).
         if (!product && clearCart) clearCart();

@@ -1,7 +1,7 @@
 /* ============================================================================
    World Business Plus — Admin UI 2026
    ----------------------------------------------------------------------------
-   Importée par app/admin/(panel)/layout.js APRÈS admin.css : elle gagne donc
+   Importée par app/(main)/admin/(panel)/layout.js APRÈS admin.css : elle gagne donc
    sur les règles de même spécificité sans qu'il faille modifier admin.css.
    Contient : sélecteur d'images, cartes d'édition marques/catégories, fiche
    produit en blocs, interrupteurs, page Vitrine et page Assistant IA.
@@ -366,7 +366,7 @@
 .docup-zone i{ font-style:normal; font-size:11.5px; color:var(--ink-3); }
 
 /* ============================================================================
-   Écran d'attente du panneau (app/admin/(panel)/loading.js).
+   Écran d'attente du panneau (app/(main)/admin/(panel)/loading.js).
    ========================================================================== */
 .adm-loading { display: grid; gap: 16px; }
 .adm-skel {

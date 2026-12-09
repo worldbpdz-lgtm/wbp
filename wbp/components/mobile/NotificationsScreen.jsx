@@ -7,7 +7,7 @@ import { Icon } from '@/components/mobile/ui';
 import { Banner, Btn, Empty, Group, SubTop, Switch, useToast } from '@/components/mobile/form';
 import { dayKeyOf, dayLabelOf, timeOf } from '@/components/mobile/store';
 import { usePushDevice, isIos } from '@/components/push-client';
-import { markNotificationsRead } from '@/app/admin/crm-actions';
+import { markNotificationsRead } from '@/app/(main)/admin/crm-actions';
 import { NOTIFICATION_KINDS } from '@/lib/crm';
 
 // ============================================================================

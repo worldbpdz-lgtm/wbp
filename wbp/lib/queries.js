@@ -1,7 +1,9 @@
 import { LINKS_DEFAULTS, normalizeLinks } from '@/lib/links';
 import { createClient, createAdminClient, hasSupabase } from '@/lib/supabase/server';
 import { fallbackCatalog } from '@/lib/fallback-catalog';
+import { cache } from 'react';
 import { PRODUCT_IMAGES } from '@/lib/product-images.generated';
+import { LEGACY_PRODUCT_IMAGES } from '@/lib/product-images.legacy';
 import { SITE } from '@/lib/site';
 
 const mapBrand = (r) => ({ id: r.id, name: r.name, short: r.short || r.name, color: r.color, logo_url: r.logo_url || null, desc: r.description || {} });
@@ -15,11 +17,21 @@ const mapCategory = (r) => ({ id: r.id, icon: r.icon, image_url: r.image_url || 
 // fichiers réellement présents dans le dépôt (manifeste généré au build).
 // La base reste maîtresse : une valeur saisie dans /admin gagne toujours.
 // ----------------------------------------------------------------------------
+// Les photos de public/products ont reçu des noms descriptifs (Google
+// Images) : une URL « /products/r0104.webp » encore enregistrée en base est
+// réécrite vers le nouveau nom, sinon l'image serait cassée.
+function fixLegacy(u) {
+  if (typeof u !== 'string' || !u.startsWith('/products/')) return u;
+  const file = decodeURIComponent(u.slice('/products/'.length));
+  const renamed = LEGACY_PRODUCT_IMAGES[file];
+  return renamed ? `/products/${encodeURIComponent(renamed)}` : u;
+}
+
 function withLocalImages(r) {
   const local = PRODUCT_IMAGES[r.id] || [];
-  const fromDb = Array.isArray(r.images) ? r.images.filter(Boolean) : [];
+  const fromDb = Array.isArray(r.images) ? r.images.filter(Boolean).map(fixLegacy) : [];
   const images = Array.from(new Set([...fromDb, ...local]));
-  return { image_url: r.image_url || images[0] || null, images };
+  return { image_url: fixLegacy(r.image_url) || images[0] || null, images };
 }
 
 // ----------------------------------------------------------------------------
@@ -45,7 +57,7 @@ const mapDocs = (r) => (Array.isArray(r.docs) ? r.docs : [])
 const mapProduct = (r, { withDocs = false } = {}) => {
   const { image_url, images } = withLocalImages(r);
   return {
-    id: r.id, cat: r.cat, brand: r.brand, name: r.name, code: r.code, badge: r.badge,
+    id: r.id, cat: r.cat, brand: r.brand, name: r.name, code: r.code, badge: r.badge, active: r.active !== false,
     rating: Number(r.rating) || 0, reviews: r.reviews_count || 0, featured: !!r.featured,
     tag: r.tag || {}, specs: r.specs || [], image_url, price: r.price ?? null, images,
     ...(withDocs ? { docs: mapDocs(r) } : {}),
@@ -83,7 +95,10 @@ export async function getBrandList() {
   } catch (e) { console.error('getBrandList error:', e?.message); return []; }
 }
 
-export async function getCatalog() {
+// cache() : la mise en page ET la page appellent getCatalog() pendant le même
+// rendu — une seule série de requêtes Supabase au lieu de deux.
+export const getCatalog = cache(getCatalogUncached);
+async function getCatalogUncached() {
   if (!hasSupabase()) return { ...fallbackCatalog, picks: [], bestSellers: [], arrivals: [], source: 'fallback' };
   try {
     const sb = await createClient();
@@ -130,7 +145,22 @@ export async function getCatalog() {
   }
 }
 
-export async function getProduct(id) {
+/**
+ * Index léger de TOUS les produits (actifs ou non) : sert à retrouver un
+ * produit depuis son URL et à rediriger les anciennes adresses.
+ */
+export const getProductIndex = cache(async () => {
+  if (!hasSupabase()) return fallbackCatalog.products.map((p) => ({ id: p.id, name: p.name, code: p.code, brand: p.brand, cat: p.cat, active: true }));
+  try {
+    const sb = await createClient();
+    const { data, error } = await selectAll(() => sb.from('products').select('id,name,code,brand,cat,active').order('id'));
+    if (error) throw error;
+    return data || [];
+  } catch (e) { console.error('getProductIndex error:', e?.message); return []; }
+});
+
+export const getProduct = cache(getProductUncached);
+async function getProductUncached(id) {
   if (!hasSupabase()) return fallbackCatalog.products.find((p) => p.id === id) || null;
   try {
     const sb = await createClient();
@@ -142,7 +172,8 @@ export async function getProduct(id) {
   }
 }
 
-export async function getReviews(productId) {
+export const getReviews = cache(getReviewsUncached);
+async function getReviewsUncached(productId) {
   if (!hasSupabase()) return [];
   try {
     const sb = await createClient();
@@ -201,7 +232,8 @@ const SETTINGS_DEFAULTS = {
   links: LINKS_DEFAULTS,
 };
 
-export async function getSettings() {
+export const getSettings = cache(getSettingsUncached);
+async function getSettingsUncached() {
   if (!hasSupabase()) return { ...SETTINGS_DEFAULTS };
   try {
     const sb = await createClient();

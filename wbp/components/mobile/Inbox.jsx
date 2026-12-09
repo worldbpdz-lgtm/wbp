@@ -8,10 +8,10 @@ import PushCta from '@/components/mobile/PushCta';
 import { Icon, fmt } from '@/components/mobile/ui';
 import { Banner, Btn, Confirm, Empty, SearchBar, Sheet, TextInput, useToast } from '@/components/mobile/form';
 import { agoOf, dayKeyOf, dayLabelOf, timeOf } from '@/components/mobile/store';
-import { deleteMessage, deleteQuote } from '@/app/admin/actions';
+import { deleteMessage, deleteQuote } from '@/app/(main)/admin/actions';
 import {
   setLeadStatus, assignItem, saveNotes, convertQuoteToOrder, createOrderFromMessage,
-} from '@/app/admin/crm-actions';
+} from '@/app/(main)/admin/crm-actions';
 import {
   QUOTE_STATUSES, MESSAGE_STATUSES, quoteStatus, messageStatus, orderStatus,
   isQuoteTodo, isMessageTodo, isOrderTodo, deliveryLabel,

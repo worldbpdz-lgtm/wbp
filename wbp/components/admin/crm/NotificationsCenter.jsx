@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/primitives';
 import { useAdminApp } from '@/components/admin/AdminApp';
 import { installHint } from '@/components/admin/install-app';
-import { markNotificationsRead } from '@/app/admin/crm-actions';
+import { markNotificationsRead } from '@/app/(main)/admin/crm-actions';
 import { NOTIFICATION_KINDS } from '@/lib/crm';
 import { dayKey, dayLabel, fmtTime } from '@/lib/dates';
 import { SOUND_KEY, beep } from '@/components/admin/crm/AdminLive';

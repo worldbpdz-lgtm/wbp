@@ -6,7 +6,7 @@
 // ============================================================================
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { updateCategory, deleteCategory } from '@/app/admin/actions';
+import { updateCategory, deleteCategory } from '@/app/(main)/admin/actions';
 import ImageUpload from '@/components/admin/ImageUpload';
 import { Icon } from '@/components/primitives';
 

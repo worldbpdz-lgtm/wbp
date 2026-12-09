@@ -3,7 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { logSignOutAction } from '@/app/admin/actions';
+import { logSignOutAction } from '@/app/(main)/admin/actions';
 import Splash, { SPLASH_MS } from '@/components/mobile/Splash';
 import Login from '@/components/mobile/Login';
 import { Icon } from '@/components/mobile/ui';

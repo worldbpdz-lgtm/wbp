@@ -11,7 +11,7 @@ import {
 import { agoOf, dayLabelOf, timeOf } from '@/components/mobile/store';
 import {
   saveOrder, setOrderStatus, logOrderCall, assignItem, deleteOrder, searchProducts,
-} from '@/app/admin/crm-actions';
+} from '@/app/(main)/admin/crm-actions';
 import {
   ORDER_STATUSES, ORDER_NEXT, CALL_OUTCOMES, CANCEL_REASONS, DELIVERY_METHODS, PAYMENT_METHODS,
   orderStatus, quoteStatus, deliveryLabel, sourceLabel, kindLabel,

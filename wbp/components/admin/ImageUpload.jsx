@@ -8,7 +8,7 @@
 // L'upload va dans Supabase Storage via la server action uploadImage().
 // ============================================================================
 import React, { useState, useRef, useCallback } from 'react';
-import { uploadImage, uploadImages } from '@/app/admin/upload-actions';
+import { uploadImage, uploadImages } from '@/app/(main)/admin/upload-actions';
 
 const isImg = (f) => f && /^image\//.test(f.type || '');
 

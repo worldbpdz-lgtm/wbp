@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon, fmt } from '@/components/mobile/ui';
 import { Banner, Btn, Empty, SaveBar, SearchBar, Sheet, SubTop, useToast } from '@/components/mobile/form';
-import { saveArrivals, saveBestSellers, saveShowcase } from '@/app/admin/actions';
+import { saveArrivals, saveBestSellers, saveShowcase } from '@/app/(main)/admin/actions';
 
 // ============================================================================
 // Vitrine du site, version téléphone : trois listes ordonnées sur un écran.

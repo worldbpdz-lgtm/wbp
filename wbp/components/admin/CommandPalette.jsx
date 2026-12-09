@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/primitives';
 import { GROUPS, CREATE_ACTIONS } from '@/components/admin/nav-model';
-import { adminSearch } from '@/app/admin/search-actions';
+import { adminSearch } from '@/app/(main)/admin/search-actions';
 import { orderStatus, quoteStatus, messageStatus } from '@/lib/crm';
 import { dzd } from '@/lib/pricing';
 

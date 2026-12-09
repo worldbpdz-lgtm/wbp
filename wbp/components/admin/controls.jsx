@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   deleteProduct, toggleProductActive, toggleProductFeatured, updateQuoteStatus, deleteQuote,
   updateMessageStatus, deleteMessage, setReviewApproved, deleteReview, deleteSubscriber,
-} from '@/app/admin/actions';
+} from '@/app/(main)/admin/actions';
 
 // Message par défaut : en production, Next masque le détail d'une exception
 // levée côté serveur (requireAdmin() lève quand la session a expiré).

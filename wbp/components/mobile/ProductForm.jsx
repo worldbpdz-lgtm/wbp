@@ -1,7 +1,7 @@
 'use client';
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { upsertProduct, deleteProduct } from '@/app/admin/actions';
+import { upsertProduct, deleteProduct } from '@/app/(main)/admin/actions';
 import { Icon } from '@/components/mobile/ui';
 import {
   Banner, Btn, Confirm, Group, NumberInput, PickerInput, SaveBar,
@@ -158,7 +158,7 @@ export default function ProductForm({ isNew, product, localImages = [], brands, 
 
         {/* ------------------------------------------------------- photos -- */}
         <Group title="Photos" note="La première photo est celle qui s’affiche sur le site et dans la recherche.">
-          <PhotoPicker value={images} onChange={touch(setImages)} name={f.name || f.code} max={10} />
+          <PhotoPicker value={images} onChange={touch(setImages)} name={[f.brand, f.code, f.name].filter(Boolean).join(" ") || f.name} max={10} />
 
           {/* Photos livrées avec le site, hors base. Informatif : rien à
               enregistrer ici. Sans ce bloc, on téléverse un doublon d'une photo

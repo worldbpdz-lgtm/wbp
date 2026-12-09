@@ -6,6 +6,8 @@ import ProductCard from '@/components/ProductCard';
 import QtyField from '@/components/QtyField';
 import { submitReview } from '@/app/actions';
 import { resolveSubcat, subcatById } from '@/lib/subcategories';
+import Go from '@/components/Go';
+import { imageAlt } from '@/lib/seo';
 
 /* ============================================================================
    GALERIE PRODUIT — vrai carrousel
@@ -69,6 +71,8 @@ function Lightbox({ shots, start, onClose, alt }) {
 }
 
 function Gallery({ product, brand }) {
+  const { wbp, lang } = useApp();
+  const pcat = wbp.categoryById(product.cat);
   const shots = React.useMemo(() => {
     const imgs = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
     if (imgs.length) return imgs;
@@ -174,7 +178,7 @@ function Gallery({ product, brand }) {
               aria-label={`${n + 1} / ${shots.length}`}
               onMouseMove={onMove} onMouseLeave={() => setZoom(null)}>
               <img
-                src={src} alt={`${product.name} — vue ${n + 1}`} draggable="false"
+                src={src} alt={imageAlt(product, brand?.id ? brand : null, pcat, lang, n)} draggable="false"
                 loading={n === 0 ? 'eager' : 'lazy'}
                 style={n === i && zoom ? { transform: 'scale(2)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
               />
@@ -352,7 +356,9 @@ function ReviewSystem({ product, initialReviews }) {
   const all = base;
   const dist = [5, 4, 3, 2, 1].map((s) => all.filter((r) => Math.round(r.rating) === s).length);
   const total = all.length || product.reviews;
-  const avg = all.length ? all.reduce((a, r) => a + r.rating, 0) / all.length : product.rating;
+  // Aucune note affichée sans vrais avis : la valeur « rating » de la fiche
+  // n'est pas un avis client et ne doit pas en avoir l'air.
+  const avg = all.length ? all.reduce((a, r) => a + r.rating, 0) / all.length : 0;
 
   let view = all.filter((r) => !filter || Math.round(r.rating) === filter);
   const sorters = {
@@ -476,8 +482,8 @@ function downloadUrl(doc) {
 const NO_BRAND = { id: '', name: 'World Business Plus', short: 'WBP', color: '#FF5A1F' };
 const noCat = (id) => ({ id: id || '', icon: 'box', fr: 'Catalogue', en: 'Catalog', ar: 'الكتالوج' });
 
-export default function Product({ product, initialReviews }) {
-  const { t, lang, nav, addToCart, wbp } = useApp();
+export default function Product({ product, initialReviews, about = '' }) {
+  const { t, lang, addToCart, wbp } = useApp();
   const brand = wbp.brandById(product.brand) || NO_BRAND;
   const cat = wbp.categoryById(product.cat) || noCat(product.cat);
   const [qty, setQty] = React.useState(1);
@@ -512,10 +518,10 @@ export default function Product({ product, initialReviews }) {
   return (
     <main className="page-product">
       <div className="wrap">
-        <nav className="crumbs pp-crumbs">
-          <button onClick={() => nav('home')}>{t('nav_home')}</button><Icon name="chevright" size={13} />
-          <button onClick={() => nav('catalog', { cat: product.cat })}>{cat[lang]}</button><Icon name="chevright" size={13} />
-          {sub && (<><button onClick={() => nav('catalog', { cat: product.cat, sub: sub.id })}>{sub[lang] || sub.fr}</button><Icon name="chevright" size={13} /></>)}
+        <nav className="crumbs pp-crumbs" aria-label="breadcrumb">
+          <Go to="home">{t('nav_home')}</Go><Icon name="chevright" size={13} />
+          <Go to="catalog" params={{ cat: product.cat }}>{cat[lang]}</Go><Icon name="chevright" size={13} />
+          {sub && (<><Go to="catalog" params={{ cat: product.cat, sub: sub.id }}>{sub[lang] || sub.fr}</Go><Icon name="chevright" size={13} /></>)}
           <span>{product.code}</span>
         </nav>
         <div className="pp-top">
@@ -523,13 +529,15 @@ export default function Product({ product, initialReviews }) {
           <div className="pp-info">
             <Reveal as="div" className="pp-info-head">
               <div className="pp-brand-row">
-                <span className="pp-brand-tag" style={{ '--bc': brand.color }} onClick={() => nav('catalog', { brand: brand.id })}>{brand.name}</span>
+                {brand.id
+                  ? <Go to="catalog" params={{ brand: brand.id }} className="pp-brand-tag" style={{ '--bc': brand.color }}>{brand.name}</Go>
+                  : <span className="pp-brand-tag" style={{ '--bc': brand.color }}>{brand.name}</span>}
                 <span className="pp-stock"><span className="dot" /> {t('in_stock')}</span>
               </div>
               <h1 className="pp-title">{product.name}</h1>
               <p className="pp-tag">{tag}</p>
               <button className="pp-rating-link" onClick={() => reviewsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-                {product.rating > 0
+                {product.rating > 0 && product.reviews > 0
                   ? (<><Stars value={product.rating} size={16} /><b>{fmtRating(product.rating)}</b><span>· {product.reviews} {product.reviews > 1 ? t('reviews') : t('review_one')}</span></>)
                   : (<span>{t('write_review')}</span>)}
               </button>
@@ -554,8 +562,8 @@ export default function Product({ product, initialReviews }) {
               </div>
               <div className="pp-mini-actions">
                 <button className="pp-mini-btn" onClick={() => setFicheOpen(true)}><Icon name="pdf" size={15} /> {t('fiche_technique')}</button>
-                <button className="pp-mini-btn" onClick={() => nav('catalog', { cat: product.cat })}><Icon name="layers" size={15} /> {cat[lang]}</button>
-                {sub && <button className="pp-mini-btn" onClick={() => nav('catalog', { cat: product.cat, sub: sub.id })}><Icon name={sub.icon} size={15} /> {sub[lang] || sub.fr}</button>}
+                <Go to="catalog" params={{ cat: product.cat }} className="pp-mini-btn"><Icon name="layers" size={15} /> {cat[lang]}</Go>
+                {sub && <Go to="catalog" params={{ cat: product.cat, sub: sub.id }} className="pp-mini-btn"><Icon name={sub.icon} size={15} /> {sub[lang] || sub.fr}</Go>}
                 <button className="pp-mini-btn" aria-label={t('save')}><Icon name="heart" size={15} /> {t('save')}</button>
               </div>
             </Reveal>
@@ -568,26 +576,30 @@ export default function Product({ product, initialReviews }) {
         </div>
         <div className="pp-tabs-wrap">
           <div className="pp-tabs">
-            {['overview', 'specifications', 'documents'].map((tb) => (<button key={tb} className={`pp-tab ${tab === tb ? 'on' : ''}`} onClick={() => setTab(tb)}>{t(tb)}</button>))}
+            {['overview', 'specifications', 'documents'].map((tb) => (<button key={tb} type="button" role="tab" aria-selected={tab === tb} aria-controls={`pp-panel-${tb}`} className={`pp-tab ${tab === tb ? 'on' : ''}`} onClick={() => setTab(tb)}>{t(tb)}</button>))}
           </div>
           <div className="pp-tab-body">
-            {tab === 'overview' && (
-              <div className="pp-overview">
-                <p className="pp-desc">{t('desc_generic')}</p>
+            {/* Les trois onglets sont dans le HTML (masqués quand inactifs) :
+                Google lit la description ET les caractéristiques complètes. */}
+            {(
+              <div className="pp-overview" id="pp-panel-overview" role="tabpanel" hidden={tab !== 'overview'}>
+                {/* Présentation propre au produit (générée côté serveur depuis la
+                    fiche, dans la langue de la page) ; texte générique à défaut. */}
+                <p className="pp-desc">{about || t('desc_generic')}</p>
                 <div className="pp-highlights">
                   {product.specs.slice(0, 4).map(([k, v], i) => (<div className="pp-hl" key={i}><span className="pp-hl-k">{k}</span><span className="pp-hl-v">{v}</span></div>))}
                 </div>
               </div>
             )}
-            {tab === 'specifications' && (
-              <table className="pp-spec-table"><tbody>
+            {(
+              <table className="pp-spec-table" id="pp-panel-specifications" role="tabpanel" hidden={tab !== 'specifications'}><tbody>
                 {product.specs.map(([k, v], i) => (<tr key={i}><th>{k}</th><td>{v}</td></tr>))}
                 <tr><th>{t('ref')}</th><td>{product.code}</td></tr>
                 <tr><th>{t('brands')}</th><td>{brand.name}</td></tr>
               </tbody></table>
             )}
-            {tab === 'documents' && (
-              <div className="pp-docs">
+            {(
+              <div className="pp-docs" id="pp-panel-documents" role="tabpanel" hidden={tab !== 'documents'}>
                 {/* Documentation constructeur téléversée depuis /admin.
                     Elle remplace la fiche générée : ce sont les vrais PDF de
                     Dahua, Ajax ou MAXHUB, pas un résumé de nos specs. */}
@@ -637,7 +649,7 @@ export default function Product({ product, initialReviews }) {
         {similar.length > 0 && (
           <section className="pp-similar">
             <SectionHead kicker={cat[lang]} kickerIcon={cat.icon} title={t('similar')}
-              action={t('view_all')} onAction={() => nav('catalog', { cat: product.cat, ...(sub ? { sub: sub.id } : {}) })} />
+              action={t('view_all')} actionTo="catalog" actionParams={{ cat: product.cat, ...(sub ? { sub: sub.id } : {}) }} />
             <Rail label={t('similar')}>
               {similar.map((p) => (<div className="rail-item" key={p.id}><ProductCard product={p} index={0} /></div>))}
             </Rail>

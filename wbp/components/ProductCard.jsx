@@ -2,16 +2,18 @@
 import React, { useState } from 'react';
 import { useApp } from '@/components/ctx';
 import { Reveal, Badge, ProductImage, Stars, Icon, useTilt, fmtRating } from '@/components/primitives';
+import Go from '@/components/Go';
 
 export default function ProductCard({ product, index = 0 }) {
-  const { t, nav, addToCart, lang, wbp } = useApp();
+  const { t, addToCart, lang, wbp } = useApp();
   const tilt = useTilt(5);
   const cat = wbp.categoryById(product.cat);
   const [added, setAdded] = useState(false);
   return (
     <Reveal className="pcard-wrap" delay={(index % 4) * 70}>
-      <article className="pcard" ref={tilt.ref} onMouseMove={tilt.onMouseMove} onMouseLeave={tilt.onMouseLeave}
-        onClick={() => nav('product', { id: product.id })}>
+      {/* Toute la carte est cliquable grâce au lien du titre (« lien étiré »,
+          voir .pcard-link::after) : un vrai <a href> que Google peut suivre. */}
+      <article className="pcard" ref={tilt.ref} onMouseMove={tilt.onMouseMove} onMouseLeave={tilt.onMouseLeave}>
         <div className="pcard-media">
           <Badge kind={product.badge} />
           <ProductImage product={product} />
@@ -22,8 +24,9 @@ export default function ProductCard({ product, index = 0 }) {
         </div>
         <div className="pcard-body">
           <span className="pcard-cat">{cat ? cat[lang] : ''}</span>
-          <h3 className="pcard-title">{product.name}</h3>
-          {product.rating > 0 && (
+          <h3 className="pcard-title"><Go to="product" params={{ id: product.id }} className="pcard-link">{product.name}</Go></h3>
+          {/* Une note ne s'affiche que s'il existe de vrais avis clients. */}
+          {product.rating > 0 && product.reviews > 0 && (
             <div className="pcard-meta">
               <Stars value={product.rating} size={13} />
               <span className="pcard-rev">{fmtRating(product.rating)} · {product.reviews} {product.reviews > 1 ? t('reviews') : t('review_one')}</span>

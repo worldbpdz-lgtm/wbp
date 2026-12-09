@@ -30,8 +30,15 @@ const EXT = /\.(webp|jpg|jpeg|png|avif|gif)$/i;
 // « r0104.webp » et « r0104-2.webp » appartiennent tous deux au produit r0104.
 // Le rang sert à trier : le fichier sans suffixe passe en premier (photo
 // principale), puis -1, -2, -3…
-function parse(file) {
-  const base = file.replace(EXT, '');
+//
+// Depuis déc. 2026 les fichiers portent aussi un nom descriptif pour Google
+// Images : « dahua-dh-ipc-hfw2541s-s-camera-bullet--r0029-1.webp ». Tout ce qui
+// précède le dernier « -- » est purement descriptif ; l'identifiant produit et
+// le rang suivent, exactement comme avant.
+export function parse(file) {
+  let base = file.replace(EXT, '');
+  const cut = base.lastIndexOf('--');
+  if (cut > 0) base = base.slice(cut + 2);
   const m = base.match(/^(.*?)-(\d+)$/);
   return m ? { id: m[1], rank: Number(m[2]) } : { id: base, rank: -1 };
 }

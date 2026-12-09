@@ -1,6 +1,6 @@
 'use client';
 import React, { useRef, useState } from 'react';
-import { uploadImages, deleteImage } from '@/app/admin/upload-actions';
+import { uploadImages, deleteImage } from '@/app/(main)/admin/upload-actions';
 import { Icon } from '@/components/mobile/ui';
 import { Btn, Confirm, Sheet, useToast } from '@/components/mobile/form';
 

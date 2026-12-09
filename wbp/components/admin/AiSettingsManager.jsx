@@ -16,7 +16,7 @@
 // ============================================================================
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { saveAiConfig, testAiConnection } from '@/app/admin/actions';
+import { saveAiConfig, testAiConnection } from '@/app/(main)/admin/actions';
 
 const lines = (v) => (Array.isArray(v) ? v.join('\n') : String(v || ''));
 

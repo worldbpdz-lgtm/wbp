@@ -1,0 +1,63 @@
+/* ===== SEO : liens crawlables, bloc de texte des pages catégorie/marque ===== */
+
+/* Les anciens <button onClick> devenus de vrais liens <a class="go …"> gardent
+   exactement le rendu d'un bouton : mêmes valeurs par défaut que le navigateur
+   applique à <button>. :where() = spécificité nulle, donc chaque classe
+   existante (.nav-link, .cat-card, .filt-opt…) garde la main. */
+:where(a.go){
+  display:inline-block; color:inherit; text-decoration:none; cursor:pointer;
+  font-size:13.3333px; font-weight:400; line-height:normal; letter-spacing:normal;
+  text-align:center; text-transform:none; text-indent:0; box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+a.go:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* Équivalents <a> des règles écrites pour des boutons. */
+.crumbs a{border:0; background:none; padding:0; color:var(--ink-2); font-size:13px; font-weight:500; text-align:start}
+.crumbs a:hover{color:var(--accent)}
+.ftr-col > a{text-align:start; border:0; background:none; padding:0; color:var(--ink-2); font-size:14px; transition:color .18s,padding .18s}
+.ftr-col > a:hover{color:var(--accent); padding-inline-start:5px}
+
+/* Carte produit : le lien du titre couvre toute la carte (« lien étiré »). */
+.pcard{position:relative}
+.pcard-title .pcard-link{display:inline; font:inherit; color:inherit; text-align:inherit; letter-spacing:inherit; line-height:inherit}
+.pcard-link::after{content:""; position:absolute; inset:0; z-index:1; border-radius:inherit}
+.pcard-quick{z-index:3}
+
+/* Onglets de la fiche produit : le contenu masqué reste dans le HTML. */
+.pp-tab-body [hidden]{display:none !important}
+
+/* Police arabe dès le rendu serveur (avant hydratation). */
+html[lang="ar"]{--font-display:'Cairo'; --font-body:'Tajawal'}
+
+/* Bloc de texte sous la grille des pages catégorie / marque. */
+.seo-block{padding:56px 0 72px; border-top:1px solid var(--line-2); margin-top:40px}
+.seo-block-inner{display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:48px; align-items:start}
+.seo-block h2{font-size:clamp(22px,2.4vw,30px); margin-bottom:16px; max-width:28ch}
+.seo-block-text p{color:var(--ink-2); font-size:15.5px; line-height:1.7; margin:0 0 14px; max-width:70ch}
+.seo-block-cta{display:inline-flex; margin-top:8px; font-weight:700; color:var(--accent); text-decoration:none}
+.seo-block-cta:hover{text-decoration:underline}
+.seo-block-side{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px 22px 18px}
+.seo-block-side h3{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); margin:0 0 10px}
+.seo-block-side h3:not(:first-child){margin-top:20px}
+.seo-block-list{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.seo-block-list li{position:relative; padding-inline-start:22px; font-size:14px; color:var(--ink)}
+.seo-block-list li::before{content:""; position:absolute; inset-inline-start:0; top:.45em; width:10px; height:10px; border-radius:3px; background:var(--accent)}
+.seo-block-links{display:flex; flex-wrap:wrap; gap:8px}
+.seo-block-links a{display:inline-flex; padding:7px 12px; border-radius:999px; border:1px solid var(--line); font-size:13px; font-weight:600; color:var(--ink); text-decoration:none; background:var(--surface-2); transition:border-color .2s,color .2s}
+.seo-block-links a:hover{border-color:var(--accent); color:var(--accent)}
+@media (max-width: 900px){
+  .seo-block{padding:40px 0 56px}
+  .seo-block-inner{grid-template-columns:1fr; gap:24px}
+}
+
+/* Page 404 */
+.page-404{min-height:60vh; display:flex; align-items:center}
+.page-404-inner{padding:80px 0; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px}
+.page-404-code{font-family:var(--font-display); font-size:clamp(72px,12vw,140px); font-weight:800; line-height:1; color:var(--accent); opacity:.9}
+.page-404 h1{font-size:clamp(26px,3vw,38px)}
+.page-404 p{color:var(--ink-2); max-width:52ch; margin:0}
+.page-404-actions{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:10px}
+.page-404-alt{margin-top:22px; display:grid; gap:6px}
+.page-404-alt p{font-size:14px}
+.page-404-alt a{color:var(--accent); text-decoration:none; font-weight:600}

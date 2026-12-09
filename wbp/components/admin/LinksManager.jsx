@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { saveSetting } from '@/app/admin/actions';
+import { saveSetting } from '@/app/(main)/admin/actions';
 import { SOCIALS, BUILTIN_BUTTONS, EXTRA_ICONS, MAX_EXTRA, normalizeSocial, safeHttpUrl } from '@/lib/links';
 
 // ============================================================================

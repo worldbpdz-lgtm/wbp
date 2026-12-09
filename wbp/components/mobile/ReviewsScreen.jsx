@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Icon, fmt } from '@/components/mobile/ui';
 import { Banner, Btn, Confirm, Empty, Sheet, SubTop, useToast } from '@/components/mobile/form';
 import { dayKeyOf, dayLabelOf, timeOf } from '@/components/mobile/store';
-import { deleteReview, setReviewApproved } from '@/app/admin/actions';
+import { deleteReview, setReviewApproved } from '@/app/(main)/admin/actions';
 
 // ============================================================================
 // Avis clients (modération), version téléphone.

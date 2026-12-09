@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { saveSetting, addClient, deleteClient } from '@/app/admin/actions';
+import { saveSetting, addClient, deleteClient } from '@/app/(main)/admin/actions';
 import ImageUpload from '@/components/admin/ImageUpload';
 
 const lineList = (v) => (Array.isArray(v) ? v.join('\n') : String(v || ''));

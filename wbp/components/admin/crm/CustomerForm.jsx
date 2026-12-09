@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/primitives';
 import { CustomerPicker } from '@/components/admin/crm/LinesEditor';
-import { saveCustomer, deleteCustomer, mergeCustomers } from '@/app/admin/crm-actions';
+import { saveCustomer, deleteCustomer, mergeCustomers } from '@/app/(main)/admin/crm-actions';
 import { CUSTOMER_KINDS } from '@/lib/crm';
 import { WILAYAS } from '@/lib/wilayas';
 

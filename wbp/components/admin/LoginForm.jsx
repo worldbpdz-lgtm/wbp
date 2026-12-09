@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { ICON_PATHS } from '@/lib/icons';
-import { logSignInAction } from '@/app/admin/actions';
+import { logSignInAction } from '@/app/(main)/admin/actions';
 
 /* Petites icônes locales : l'espace admin ne charge pas les primitives du site
    public, on rend donc le SVG directement à partir de la même source de vérité. */

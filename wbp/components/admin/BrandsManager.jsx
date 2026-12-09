@@ -10,7 +10,7 @@
 // ============================================================================
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { updateBrand, deleteBrand } from '@/app/admin/actions';
+import { updateBrand, deleteBrand } from '@/app/(main)/admin/actions';
 import ImageUpload from '@/components/admin/ImageUpload';
 
 const slugify = (v) => String(v || '')

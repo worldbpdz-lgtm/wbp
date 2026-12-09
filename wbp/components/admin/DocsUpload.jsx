@@ -13,7 +13,7 @@
 // CSS de base, pour que l'équipe n'ait rien de nouveau à apprendre.
 // ============================================================================
 import React, { useCallback, useRef, useState } from 'react';
-import { uploadDocs, deleteDoc } from '@/app/admin/upload-actions';
+import { uploadDocs, deleteDoc } from '@/app/(main)/admin/upload-actions';
 
 const MAX = 6;
 const isPdf = (f) => f && (/pdf/i.test(f.type || '') || /\.pdf$/i.test(f.name || ''));

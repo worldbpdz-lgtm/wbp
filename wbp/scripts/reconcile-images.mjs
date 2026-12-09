@@ -81,7 +81,9 @@ const onDisk = new Set();      // '/products/xxx.webp' réellement présents
 if (existsSync(dir)) {
   const files = readdirSync(dir).filter((f) => EXT.test(f));
   for (const file of files) {
-    const base = file.replace(EXT, '');
+    // Nom descriptif éventuel avant le dernier « -- » (voir build-image-manifest.mjs).
+    let base = file.replace(EXT, '');
+    if (base.lastIndexOf('--') > 0) base = base.slice(base.lastIndexOf('--') + 2);
     const m = base.match(/^(.*?)-(\d+)$/);
     const id = m ? m[1] : base;
     const rank = m ? Number(m[2]) : -1;

@@ -3,6 +3,7 @@ import React from 'react';
 import { useApp } from '@/components/ctx';
 import { Reveal, Kicker, Icon, Btn } from '@/components/primitives';
 import { submitContact } from '@/app/actions';
+import { trackLead } from '@/components/Tracking';
 import { CONTACT } from '@/lib/config';
 
 export default function Contact() {
@@ -39,6 +40,7 @@ export default function Contact() {
     finally { setSending(false); }
     if (!ok) return;
     setSent(true);
+    trackLead({ lead_type: 'contact' });
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* ignore */ }
   };
   return (

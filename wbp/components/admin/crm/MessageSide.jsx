@@ -5,8 +5,8 @@ import React, { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/primitives';
 import { Who } from '@/components/admin/crm/ui';
-import { setLeadStatus, assignItem, saveNotes, createOrderFromMessage } from '@/app/admin/crm-actions';
-import { deleteMessage } from '@/app/admin/actions';
+import { setLeadStatus, assignItem, saveNotes, createOrderFromMessage } from '@/app/(main)/admin/crm-actions';
+import { deleteMessage } from '@/app/(main)/admin/actions';
 import { MESSAGE_STATUSES } from '@/lib/crm';
 import { fmtDateTime } from '@/lib/dates';
 

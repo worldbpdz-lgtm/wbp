@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '@/components/ctx';
 import { Icon, ProductImage } from '@/components/primitives';
+import Go from '@/components/Go';
 import { dict, langs } from '@/lib/i18n';
 
 function LangSwitch() {
@@ -103,15 +104,15 @@ export default function Header() {
       </div>
       <header className={`hdr ${scrolled ? 'scrolled' : ''}`}>
         <div className="hdr-inner">
-          <button className="logo" onClick={() => nav('home')}>
+          <Go to="home" className="logo" aria-label="World Business Plus">
             <img className="logo-img" src={theme === 'light' ? '/logos/wbp1.png' : '/logos/wbp.png'} alt="World Business Plus" width={40} height={40} />
             <span className="logo-txt"><b>World Business</b><i>Plus</i></span>
-          </button>
+          </Go>
           <nav className="hdr-nav">
             {links.map(([v, label]) => (
-              <button key={v} className={`nav-link ${route.view === v ? 'active' : ''}`} onClick={() => nav(v)}>
+              <Go key={v} to={v} className={`nav-link ${route.view === v ? 'active' : ''}`} aria-current={route.view === v ? 'page' : undefined}>
                 {label}<span className="nav-ink" />
-              </button>
+              </Go>
             ))}
           </nav>
           <div className="hdr-search"><SearchBar /></div>
@@ -137,9 +138,9 @@ export default function Header() {
         {mSearch && <div className="hdr-msearch"><SearchBar variant="mobile" /></div>}
         <div className={`hdr-drawer ${menu ? 'open' : ''}`}>
           {links.map(([v, label]) => (
-            <button key={v} className={`drawer-link ${route.view === v ? 'active' : ''}`} onClick={() => { nav(v); setMenu(false); }}>
+            <Go key={v} to={v} className={`drawer-link ${route.view === v ? 'active' : ''}`} onClick={() => setMenu(false)}>
               {label}<Icon name="chevright" size={16} />
-            </button>
+            </Go>
           ))}
         </div>
       </header>

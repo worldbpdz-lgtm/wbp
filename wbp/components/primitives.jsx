@@ -3,6 +3,8 @@ import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { ICON_PATHS } from '@/lib/icons';
 import { useApp } from '@/components/ctx';
 import { brandLogo } from '@/lib/logos';
+import Go from '@/components/Go';
+import { imageAlt } from '@/lib/seo';
 
 // ── utils ──────────────────────────────────────────────────────────────────
 export const fmtRating = (n) => (Math.round(n * 10) / 10).toFixed(1);
@@ -118,7 +120,7 @@ export function Stars({ value = 0, size = 16, onPick = null, gap = 2 }) {
 }
 
 export function ProductImage({ product, size = 'card' }) {
-  const { wbp } = useApp();
+  const { wbp, lang } = useApp();
   const cat = wbp.categoryById(product.cat);
   const brand = wbp.brandById(product.brand);
   const glyph = cat ? cat.icon : 'box';
@@ -132,7 +134,7 @@ export function ProductImage({ product, size = 'card' }) {
   if (product.image_url && !broken) {
     return (
       <div className={`prod-img prod-img-photo ${big ? 'prod-img-hero' : ''}`} style={{ '--tint': tint }}>
-        <img src={product.image_url} alt={product.name} loading="lazy" onError={() => setBroken(true)} />
+        <img src={product.image_url} alt={imageAlt(product, brand, cat, lang)} loading={size === 'hero' ? 'eager' : 'lazy'} decoding="async" onError={() => setBroken(true)} />
       </div>
     );
   }
@@ -171,7 +173,18 @@ export function Badge({ kind }) {
   return <span className={`pbadge pbadge-${kind}`}>{kind === 'bestseller' ? t('badge_best') : t('badge_new')}</span>;
 }
 
-export function SectionHead({ kicker, kickerIcon, title, sub, action, onAction }) {
+// Même rendu que <Btn>, mais en lien <a href> (navigation crawlable).
+export function BtnLink({ variant = 'primary', size = 'md', icon, iconRight, children, className = '', to, params, ...rest }) {
+  return (
+    <Go to={to} params={params} className={`btn btn-${variant} btn-${size} ${className}`} {...rest}>
+      {icon && <Icon name={icon} size={size === 'sm' ? 16 : 18} />}
+      {children && <span>{children}</span>}
+      {iconRight && <Icon name={iconRight} size={size === 'sm' ? 16 : 18} className="btn-ir" />}
+    </Go>
+  );
+}
+
+export function SectionHead({ kicker, kickerIcon, title, sub, action, onAction, actionTo, actionParams }) {
   return (
     <div className="sec-head">
       <Reveal className="sec-head-l">
@@ -179,7 +192,9 @@ export function SectionHead({ kicker, kickerIcon, title, sub, action, onAction }
         <h2 className="sec-title">{title}</h2>
         {sub && <p className="sec-sub">{sub}</p>}
       </Reveal>
-      {action && (<Reveal delay={120}><Btn variant="ghost" iconRight="arrow" onClick={onAction}>{action}</Btn></Reveal>)}
+      {action && (<Reveal delay={120}>{actionTo
+        ? <BtnLink variant="ghost" iconRight="arrow" to={actionTo} params={actionParams}>{action}</BtnLink>
+        : <Btn variant="ghost" iconRight="arrow" onClick={onAction}>{action}</Btn>}</Reveal>)}
     </div>
   );
 }

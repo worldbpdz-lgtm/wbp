@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { logSignInAction } from '@/app/admin/actions';
+import { logSignInAction } from '@/app/(main)/admin/actions';
 import { Icon } from '@/components/mobile/ui';
 
 // Mêmes traductions que le back-office web : l'équipe commerciale ne doit

@@ -7,7 +7,7 @@
 // ============================================================================
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { upsertProduct } from '@/app/admin/actions';
+import { upsertProduct } from '@/app/(main)/admin/actions';
 import ImageUpload, { ImageGallery } from '@/components/admin/ImageUpload';
 import DocsUpload from '@/components/admin/DocsUpload';
 
@@ -107,11 +107,11 @@ export default function ProductEditor({ product, brands, categories, isNew, loca
         <div className="adm-split">
           <div className="adm-split-side wide">
             <ImageUpload value={f.image_url} onChange={(url) => setF((p) => ({ ...p, image_url: url }))}
-              folder="products" name={f.name || f.code} label="Photo principale"
+              folder="products" name={[f.brand, f.code, f.name].filter(Boolean).join(" ") || f.name} label="Photo principale"
               hint="Celle qui s’affiche sur les cartes et dans la recherche" aspect="4 / 3" />
           </div>
           <div className="adm-split-main">
-            <ImageGallery value={images} onChange={setImages} folder="products" name={f.name || f.code} max={10} />
+            <ImageGallery value={images} onChange={setImages} folder="products" name={[f.brand, f.code, f.name].filter(Boolean).join(" ") || f.name} max={10} />
           </div>
         </div>
 

@@ -20,7 +20,7 @@ import { LinesEditor, PricingBox, CustomerPicker, totalsOf } from '@/components/
 import { StatusBadge, ContactLinks, Who } from '@/components/admin/crm/ui';
 import {
   saveOrder, setOrderStatus, logOrderCall, assignItem, deleteOrder,
-} from '@/app/admin/crm-actions';
+} from '@/app/(main)/admin/crm-actions';
 import {
   ORDER_STATUSES, ORDER_NEXT, DELIVERY_METHODS, ORDER_SOURCES, CANCEL_REASONS, CALL_OUTCOMES,
   PAYMENT_METHODS, orderStatus, sourceLabel, lineKey,

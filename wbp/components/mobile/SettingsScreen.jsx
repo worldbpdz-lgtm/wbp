@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { saveSetting, addClient, deleteClient } from '@/app/admin/actions';
+import { saveSetting, addClient, deleteClient } from '@/app/(main)/admin/actions';
 import { Icon } from '@/components/mobile/ui';
 import {
   Banner, Btn, Confirm, Group, NumberInput, SaveBar, SubTop, Switch, TextInput, useToast,

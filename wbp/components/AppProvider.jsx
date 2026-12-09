@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { AppCtx } from '@/components/ctx';
 import { make } from '@/lib/i18n';
+import { localize, splitLang, paths, catIdFromSlug, brandIdFromSlug, productIdFromParam } from '@/lib/seo';
 import { WHATSAPP } from '@/lib/config';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -76,13 +77,14 @@ function buildWbp(catalog) {
   };
 }
 
-export default function AppProvider({ catalog, settings = {}, ai = null, children }) {
+export default function AppProvider({ catalog, settings = {}, ai = null, lang = 'fr', children }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const wbp = useMemo(() => { const w = buildWbp(catalog); if (settings.whatsapp) w.WHATSAPP = settings.whatsapp; return w; }, [catalog, settings.whatsapp]);
-  const [lang, setLang] = useState('fr');
+  // La langue vient de l'URL (/ar/…, /en/…, français à la racine) : chaque
+  // langue a sa propre adresse indexable. Changer de langue = changer d'URL.
   const [theme, setTheme] = useState('light');
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -90,12 +92,25 @@ export default function AppProvider({ catalog, settings = {}, ai = null, childre
 
   // hydrate persisted prefs after mount (avoids SSR mismatch)
   useEffect(() => {
-    setLang(lsGet('wbp_lang', 'fr'));
     setTheme(lsGet('wbp_theme', 'light'));
     setCart(lsGet('wbp_cart', []));
     setHydrated(true);
   }, []);
-  useEffect(() => { if (hydrated) lsSet('wbp_lang', lang); }, [lang, hydrated]);
+  // Un visiteur qui avait choisi une autre langue (ancien réglage local)
+  // retrouve sa langue à son arrivée sur le site — une seule fois par session,
+  // et jamais pendant la navigation interne. Les robots n'ont pas ce réglage.
+  useEffect(() => {
+    try {
+      const pref = lsGet('wbp_lang', null);
+      if (!pref || pref === lang || !['fr', 'ar', 'en'].includes(pref)) return;
+      if (sessionStorage.getItem('wbp_lang_auto')) return;
+      sessionStorage.setItem('wbp_lang_auto', '1');
+      const ref = document.referrer ? new URL(document.referrer).origin : '';
+      if (ref === window.location.origin) return;
+      const { path } = splitLang(window.location.pathname);
+      window.location.replace(localize(path, pref) + window.location.search);
+    } catch { /* ignore */ }
+  }, [lang]);
   useEffect(() => { if (hydrated) lsSet('wbp_theme', theme); }, [theme, hydrated]);
   useEffect(() => { if (hydrated) lsSet('wbp_cart', cart); }, [cart, hydrated]);
 
@@ -118,33 +133,66 @@ export default function AppProvider({ catalog, settings = {}, ai = null, childre
 
   // derive a route object compatible with the original components
   const route = useMemo(() => {
+    const { path } = splitLang(pathname || '/');
     let view = 'home';
-    if (pathname.startsWith('/catalog')) view = 'catalog';
-    else if (pathname.startsWith('/product')) view = 'product';
-    else if (pathname.startsWith('/brands')) view = 'brands';
-    else if (pathname.startsWith('/about')) view = 'about';
-    else if (pathname.startsWith('/contact')) view = 'contact';
     const params = {};
     searchParams.forEach((v, k) => { params[k] = v; });
-    if (view === 'product') { const m = pathname.match(/\/product\/([^/]+)/); if (m) params.id = decodeURIComponent(m[1]); }
+    const seg = path.split('/').filter(Boolean);
+    if (seg[0] === 'catalog') {
+      view = 'catalog';
+      if (seg[1]) { const c = catIdFromSlug(decodeURIComponent(seg[1]), wbp.categories); if (c) params.cat = c; }
+    } else if (seg[0] === 'brands') {
+      if (seg[1]) {
+        view = 'catalog';
+        const b = brandIdFromSlug(decodeURIComponent(seg[1]), wbp.brands);
+        if (b) { params.brand = b; params.brandPage = '1'; }
+      } else view = 'brands';
+    } else if (seg[0] === 'product') {
+      view = 'product';
+      if (seg[1]) params.id = productIdFromParam(seg[1], wbp.products) || decodeURIComponent(seg[1]);
+    } else if (seg[0] === 'about') view = 'about';
+    else if (seg[0] === 'contact') view = 'contact';
     return { view, params };
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, wbp]);
 
   useEffect(() => { document.documentElement.setAttribute('data-route', route.view); }, [route.view]);
 
-  const nav = useCallback((view, params = {}) => {
+  /** URL (localisée) d'une vue : utilisée par les liens <a href> ET par nav(). */
+  const href = useCallback((view, params = {}) => {
     let url = '/';
     if (view === 'home') url = '/';
     else if (view === 'catalog') {
+      const keys = ['cat', 'sub', 'brand', 'q', 'sort'].filter((k) => params[k] && params[k] !== 'all');
       const qs = new URLSearchParams();
-      // `sub` = sous-type d'une catégorie (ex. incendie → adressable / conventionnel)
-      ['cat', 'sub', 'brand', 'q', 'sort'].forEach((k) => { if (params[k]) qs.set(k, params[k]); });
-      url = '/catalog' + (qs.toString() ? `?${qs}` : '');
-    } else if (view === 'product') url = '/product/' + encodeURIComponent(params.id);
-    else url = '/' + view;
+      if (keys.length && keys.every((k) => k === 'cat' || k === 'sub') && params.cat) {
+        // Catégorie seule → page catégorie dédiée (/catalog/videosurveillance).
+        if (params.sub) qs.set('sub', params.sub);
+        url = paths.category(params.cat) + (qs.toString() ? `?${qs}` : '');
+      } else if (keys.length === 1 && keys[0] === 'brand') {
+        url = paths.brand(params.brand);
+      } else {
+        keys.forEach((k) => qs.set(k, params[k]));
+        url = '/catalog' + (qs.toString() ? `?${qs}` : '');
+      }
+    } else if (view === 'product') {
+      const p = wbp.productById(params.id);
+      url = p ? paths.product(p, wbp.brandById(p.brand)) : '/product/' + encodeURIComponent(params.id);
+    } else url = '/' + view;
+    return localize(url, lang);
+  }, [lang, wbp]);
+
+  const nav = useCallback((view, params = {}) => {
     setCartOpen(false);
-    router.push(url);
-  }, [router]);
+    router.push(href(view, params));
+  }, [router, href]);
+
+  /** Même page dans une autre langue (rechargement complet : <html lang dir> change). */
+  const setLang = useCallback((l) => {
+    if (!l || l === lang) return;
+    const { path } = splitLang(window.location.pathname);
+    lsSet('wbp_lang', l);
+    window.location.assign(localize(path, l) + window.location.search);
+  }, [lang]);
 
   const addToCart = useCallback((product, qty = 1) => {
     setCart((c) => {
@@ -162,7 +210,7 @@ export default function AppProvider({ catalog, settings = {}, ai = null, childre
   const ctx = {
     t, lang, setLang, theme, setTheme, dir: t.dir, wbp,
     cart, addToCart, removeFromCart, setQty, clearCart, cartCount, cartOpen, setCartOpen,
-    route, nav, settings,
+    route, nav, href, settings,
   };
 
   return (

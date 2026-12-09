@@ -10,7 +10,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/primitives';
 import { computeTotals, lineTotal, dzd, parseNumber } from '@/lib/pricing';
 import { lineKey } from '@/lib/crm';
-import { searchProducts, searchCustomers } from '@/app/admin/crm-actions';
+import { searchProducts, searchCustomers } from '@/app/(main)/admin/crm-actions';
 
 // ----------------------------------------------------- recherche (générique) --
 function usePicker(search) {

@@ -16,7 +16,7 @@
 // ============================================================================
 import React, { useState, useMemo, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { saveShowcase, saveBestSellers, saveArrivals } from '@/app/admin/actions';
+import { saveShowcase, saveBestSellers, saveArrivals } from '@/app/(main)/admin/actions';
 import { Icon } from '@/components/primitives';
 
 // Les trois listes gérées par cet écran.
