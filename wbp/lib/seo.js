@@ -33,6 +33,12 @@ const BRANDS = {
     suffix: { fr: 'WBP Algérie', ar: 'WBP الجزائر', en: 'WBP Algeria' },
     place: { fr: 'Kouba, Alger', ar: 'القبة، الجزائر العاصمة', en: 'Kouba, Algiers' },
     logo: '/icon-512.png',
+    // Profils publics officiels (vérifiés sur Google le 09/12/2026).
+    sameAs: [
+      'https://www.facebook.com/100064070048324',
+      'https://www.instagram.com/world.business.plus/',
+      'https://maps.google.com/?cid=839318572284243627',
+    ],
   },
   cn: {
     name: 'Central Network',
@@ -325,6 +331,7 @@ export function orgJsonLd(settings = {}, lang = 'fr') {
     telephone: phones[0] ? intl(phones[0]) : undefined,
     areaServed: { '@type': 'Country', name: 'Algeria' },
     knowsLanguage: ['fr', 'ar', 'en'],
+    sameAs: BRAND.sameAs?.length ? BRAND.sameAs : undefined,
   };
   if (IS_WBP) {
     Object.assign(node, {

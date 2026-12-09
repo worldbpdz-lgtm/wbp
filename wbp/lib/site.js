@@ -12,5 +12,5 @@ export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || GA[SITE] || '';
 
 // Jeton « balise HTML » de Google Search Console (contenu de l'attribut
 // content="…" proposé par Search Console). Vide = pas de balise.
-const GSC = { wbp: '', cn: '' };
+const GSC = { wbp: '2dvZ3vbdQl702R4hh5Ts7hsmm8OUjLBtHe8Y22O7q7Q', cn: '' };
 export const GSC_VERIFICATION = process.env.NEXT_PUBLIC_GSC_VERIFICATION || GSC[SITE] || '';
