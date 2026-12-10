@@ -51,7 +51,7 @@ export default function About() {
           <div className="why-grid why-grid-3">
             {values.map(([ic, ti, de], i) => (
               <Reveal key={i} delay={i * 90}>
-                <div className="why-card"><span className="why-ico"><Icon name={ic} size={24} /></span><h3>{ti}</h3><p>{de}</p><span className="why-num">0{i + 1}</span></div>
+                <div className="why-card"><span className="why-ico"><Icon name={ic} size={24} /></span><h3>{ti}</h3><p>{de}</p><span className="why-num" aria-hidden="true" data-n={`0${i + 1}`} /></div>
               </Reveal>
             ))}
           </div>

@@ -2,7 +2,7 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 :root{
-  --accent:#FF5A1F; --accent-ink:#fff; --accent-text:#B93D0A;
+  --accent:#FF5A1F; --accent-ink:#fff; --accent-text:#AD3909;
   --radius:18px; --radius-sm:calc(var(--radius)*.55); --radius-lg:calc(var(--radius)*1.5);
   --maxw:1500px; --motion-scale:1;
   --font-display:'Space Grotesk'; --font-body:'Manrope';

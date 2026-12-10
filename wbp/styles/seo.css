@@ -70,3 +70,5 @@ div.pp-dots{gap:0; bottom:6px}
 .pp-dots .pp-dot.on{width:30px; background:none}
 .pp-dots .pp-dot.on::before{width:22px; background:var(--accent)}
 .hdr-drawer:not(.open){visibility:hidden; transition:max-height .35s ease, visibility 0s linear .35s}
+/* Grands numéros décoratifs (01, 02…) : dessinés en CSS, ce n'est pas du texte à lire */
+.why-num::before{content:attr(data-n)}
