@@ -209,14 +209,22 @@
   mask-image: radial-gradient(120% 90% at 50% 40%, #000 20%, transparent 72%);
   -webkit-mask-image: radial-gradient(120% 90% at 50% 40%, #000 20%, transparent 72%);
 }
+/* Logo sur une plaque blanche pleine : le globe gris et l'anneau orange du logo
+   se fondaient dans le dégradé orange quand la plaque était translucide. */
+.nlpop-brand{ position:relative; display:grid; justify-items:center; gap:14px; }
 .nlpop-mark{
-  position: relative; width: 104px; height: 104px; border-radius: 30px; display: grid; place-items: center;
-  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.34);
-  backdrop-filter: blur(10px); box-shadow: 0 22px 50px -22px rgba(0,0,0,.5);
+  position: relative; width: 124px; height: 124px; border-radius: 30px; display: grid; place-items: center;
+  background: #fff; box-shadow: 0 0 0 6px rgba(255,255,255,.22), 0 24px 48px -18px rgba(120,30,0,.55);
   animation: nlPop .7s var(--ease-spring) .12s both;
 }
 @keyframes nlPop{ from{opacity:0; transform: scale(.6) rotate(-10deg)} to{opacity:1; transform:none} }
-.nlpop-mark img{ display:block; filter: drop-shadow(0 3px 8px rgba(0,0,0,.32)); }
+.nlpop-mark img{ display:block; width:78px; height:78px; }
+.nlpop-word{
+  font-family: var(--font-display), var(--font-body), sans-serif; font-weight:700; font-size:15px; letter-spacing:.01em;
+  color:#1E1510; /* encre sombre : lisible sur l'orange comme sur le jaune pâle du haut (mobile) */
+  animation: nlPop .7s var(--ease-spring) .2s both;
+}
+.nlpop-word b{ font-weight:800; text-transform:uppercase; letter-spacing:.12em; font-size:12px; margin-inline-start:4px; }
 .nlpop-photo{ position:relative; width:100%; height:100%; object-fit:cover; }
 .nlpop-shine{
   position:absolute; inset:0;
@@ -292,8 +300,9 @@
   }
   @keyframes nlSheet{ from{transform: translateY(100%)} to{transform:none} }
   .nlpop-art{ min-height: 132px; }
-  .nlpop-mark{ width:74px; height:74px; border-radius:22px; }
-  .nlpop-mark img{ width:44px; height:44px; }
+  .nlpop-brand{ grid-auto-flow: column; align-items:center; gap:12px; }
+  .nlpop-mark{ width:68px; height:68px; border-radius:20px; box-shadow: 0 0 0 4px rgba(255,255,255,.22), 0 14px 30px -14px rgba(120,30,0,.55); }
+  .nlpop-mark img{ width:46px; height:46px; }
   .nlpop-body{ padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px)); }
   .nlpop-perks li:nth-child(n+3){ display:none; }   /* garder la carte courte */
 }

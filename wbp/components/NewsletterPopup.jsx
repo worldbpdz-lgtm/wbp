@@ -155,9 +155,12 @@ export default function NewsletterPopup() {
             /* eslint-disable-next-line @next/next/no-img-element */
             <img className="nlpop-photo" src={cfg.image_url} alt="" />
           ) : (
-            <span className="nlpop-mark">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logos/wbp.png" alt="" width={62} height={62} />
+            <span className="nlpop-brand">
+              <span className="nlpop-mark">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logos/wbp.png" alt="" width={78} height={78} />
+              </span>
+              <span className="nlpop-word">World Business <b>Plus</b></span>
             </span>
           )}
           <span className="nlpop-shine" />
