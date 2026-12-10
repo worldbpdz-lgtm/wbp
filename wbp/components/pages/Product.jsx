@@ -106,11 +106,17 @@ function Gallery({ product, brand }) {
     setI((cur) => (n !== cur && n >= 0 && n < shots.length ? n : cur));
   }, [shots.length]);
 
-  // Vignette active toujours visible dans la bande.
+  // Vignette active toujours visible dans la bande. On fait défiler la bande
+  // elle-même (pas scrollIntoView, qui peut aussi faire bouger la page), et
+  // rien au premier affichage : un défilement au chargement fait perdre la
+  // mesure LCP de Google (« NO_LCP » dans PageSpeed).
+  const thumbsReady = React.useRef(false);
   React.useEffect(() => {
-    const strip = thumbsRef.current; if (!strip) return;
-    const btn = strip.children[i];
-    btn?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    if (!thumbsReady.current) { thumbsReady.current = true; return; }
+    const strip = thumbsRef.current; const btn = strip?.children[i]; if (!btn) return;
+    const sr = strip.getBoundingClientRect(); const br = btn.getBoundingClientRect();
+    if (br.left < sr.left) strip.scrollBy({ left: br.left - sr.left - 8, behavior: 'smooth' });
+    else if (br.right > sr.right) strip.scrollBy({ left: br.right - sr.right + 8, behavior: 'smooth' });
   }, [i]);
 
   // Glisser-déposer à la souris (le tactile est déjà géré nativement).
@@ -496,7 +502,13 @@ export default function Product({ product, initialReviews, about = '' }) {
   const docs = Array.isArray(product.docs) ? product.docs : [];
   const reviewsRef = React.useRef(null);
 
-  React.useEffect(() => { setQty(1); setTab('overview'); scrollTopSmooth(); }, [product.id]);
+  // Remonter en haut seulement quand on passe d'un produit à un autre, pas à l'arrivée sur la page.
+  const shownId = React.useRef(product.id);
+  React.useEffect(() => {
+    if (shownId.current === product.id) return;
+    shownId.current = product.id;
+    setQty(1); setTab('overview'); scrollTopSmooth();
+  }, [product.id]);
 
   // Sous-type (ex. incendie adressable / conventionnel) : deux systèmes qui ne
   // se montent pas ensemble, on le signale et on privilégie les mêmes en bas.
