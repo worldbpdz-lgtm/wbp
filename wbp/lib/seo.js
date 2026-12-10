@@ -95,6 +95,28 @@ const cleanCode = (code) => {
   const c = String(code || '').trim();
   return c && c !== '-' ? c : '';
 };
+const tokens = (x) => slugify(x).split('-').filter(Boolean);
+/**
+ * Référence « affichable » : une vraie référence (DH-IPC-HFW2541S-S, NVR5216-EI…),
+ * pas une désignation saisie dans le champ référence (« Kit alarme Dahua »).
+ * Une référence dont tous les mots figurent déjà dans le nom est redondante.
+ */
+function shownCode(p) {
+  const c = cleanCode(p.code);
+  if (!c) return '';
+  const words = c.split(/\s+/);
+  const nameTok = new Set(tokens(p.name));
+  if (tokens(c).every((w) => nameTok.has(w))) return '';
+  // Une désignation saisie comme référence n'apporte que ses mots absents du nom.
+  const refLike = words.length === 1 || (words.length <= 2 && /\d/.test(c));
+  return refLike ? c : '';
+}
+/** Marque à afficher en tête, sauf si le texte qui suit commence déjà par elle. */
+function brandPrefix(brand, rest) {
+  const b = brand?.short || '';
+  if (!b) return '';
+  return tokens(rest)[0] === tokens(b)[0] ? '' : b;
+}
 
 /**
  * Segment d'URL d'un produit : marque + référence + désignation + identifiant.
@@ -231,15 +253,18 @@ export const siteSuffix = (lang) => BRAND.suffix[lang] || BRAND.suffix.fr;
 
 /** <title> d'une fiche produit, sans le suffixe de site (ajouté par le gabarit). */
 export function productTitle(p, brand, cat, lang) {
-  const code = cleanCode(p.code);
-  const head = [brand?.short || '', code].filter(Boolean).join(' ');
-  const label = productLabel(p, brand);
+  const code = shownCode(p);
+  const raw = cleanCode(p.code);
+  const extra = !code && raw ? tokens(raw).filter((w) => !new Set(tokens(p.name)).has(w) && w.length > 3).join(' ').toUpperCase() : '';
+  const label = [extra, productLabel({ ...p, code }, brand)].filter(Boolean).join(' ');
+  const head = [brandPrefix(brand, code || label), code].filter(Boolean).join(' ');
   const typeAr = p.tag?.ar || cat?.ar || '';
-  const tail = lang === 'ar' ? typeAr || label : (lang === 'en' ? (p.tag?.en && !label ? p.tag.en : label) : label);
+  // Arabe : marque + référence (ou désignation) puis le type de produit en arabe.
+  const tail = lang === 'ar' ? (code ? typeAr || label : [typeAr, label].filter(Boolean).join(' — ')) : (lang === 'en' ? (p.tag?.en && !label ? p.tag.en : label) : label);
   // ~70 caractères suffixe compris : Google affiche ce qui tient, la marque et
   // la référence (le plus recherché) sont toujours en tête.
   const room = Math.max(70 - siteSuffix(lang).length - 3, 34);
-  const sep = lang === 'ar' ? ' — ' : ' ';
+  const sep = lang === 'ar' && code ? ' — ' : ' ';
   const full = (head ? `${head}${tail ? sep + tail : ''}` : (tail || p.name)).replace(/\s+/g, ' ').trim();
   if (full.length <= room) return full;
   const c = full.slice(0, room);
@@ -247,9 +272,9 @@ export function productTitle(p, brand, cat, lang) {
 }
 
 export function productDescription(p, brand, cat, lang) {
-  const code = cleanCode(p.code);
+  const code = shownCode(p);
   const name = String(p.name || '').trim();
-  const head = [brand?.short, code].filter(Boolean).join(' ');
+  const head = [brandPrefix(brand, code || name), code].filter(Boolean).join(' ');
   const who = BRAND.suffix[lang];
   const where = IS_WBP ? ` (${BRAND.place[lang]})` : '';
   const low = (x) => x.charAt(0).toLowerCase() + x.slice(1);
@@ -267,7 +292,7 @@ export function productDescription(p, brand, cat, lang) {
  * référence, catégorie, caractéristiques) — rien n'est inventé.
  */
 export function productAbout(p, brand, cat, lang) {
-  const code = cleanCode(p.code);
+  const code = shownCode(p);
   const b = brand?.name || '';
   // Les caractéristiques sont affichées juste en dessous (encarts + tableau) :
   // on ne les répète pas dans ce paragraphe.
@@ -300,7 +325,7 @@ export function productAbout(p, brand, cat, lang) {
 
 /** Texte alternatif d'une photo produit, dans la langue de la page. */
 export function imageAlt(p, brand, cat, lang, n = 0) {
-  const code = cleanCode(p.code);
+  const code = shownCode(p);
   const base = [p.name, code && !String(p.name).includes(code) ? code : '', brand?.short && !String(p.name).toLowerCase().includes(String(brand.short).toLowerCase()) ? brand.short : '']
     .filter(Boolean).join(' ');
   const type = cat?.[lang] || cat?.fr || '';
