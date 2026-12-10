@@ -158,7 +158,7 @@ export default function NewsletterPopup() {
             <span className="nlpop-brand">
               <span className="nlpop-mark">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logos/wbp.png" alt="" width={78} height={78} />
+                <img src="/logos/wbp1.png" alt="" width={78} height={78} />
               </span>
               <span className="nlpop-word">World Business <b>Plus</b></span>
             </span>
