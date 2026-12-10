@@ -7,7 +7,6 @@
 // arabe en RTL, sans bascule après chargement.
 // ============================================================================
 import '@/app/globals.css';
-import { Suspense } from 'react';
 import AppProvider from '@/components/AppProvider';
 import Analytics from '@/components/Analytics';
 import Tracking from '@/components/Tracking';
@@ -66,17 +65,10 @@ export async function SiteShell({ lang = 'fr', children }) {
     <html lang={lang} dir={t.dir} data-theme="light" suppressHydrationWarning>
       <body data-cards="shadow" data-motion="on">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(orgJsonLd(settings, lang)) }} />
-        {/* Suspense : AppProvider lit les paramètres d'URL (useSearchParams).
-            Sur les pages 404, Next bascule ce sous-arbre en rendu navigateur ;
-            sans frontière, c'est tout le document qui basculait (balise <html>
-            sans lang/dir). Les pages normales restent entièrement rendues au
-            serveur. */}
-        <Suspense fallback={null}>
-          <AppProvider catalog={lite} settings={settings} ai={ai} lang={lang}>
-            <Analytics />
-            {children}
-          </AppProvider>
-        </Suspense>
+        <AppProvider catalog={lite} settings={settings} ai={ai} lang={lang}>
+          <Analytics />
+          {children}
+        </AppProvider>
         <Tracking />
       </body>
     </html>

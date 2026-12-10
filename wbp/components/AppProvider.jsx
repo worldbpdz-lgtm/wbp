@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { AppCtx } from '@/components/ctx';
 import { make } from '@/lib/i18n';
 import { localize, splitLang, paths, catIdFromSlug, brandIdFromSlug, productIdFromParam } from '@/lib/seo';
@@ -80,7 +81,13 @@ function buildWbp(catalog) {
 export default function AppProvider({ catalog, settings = {}, ai = null, lang = 'fr', children }) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  // Paramètres d'URL (?q=, ?sort=…) lus par <SearchSync> sous sa propre
+  // frontière Suspense : useSearchParams() au niveau du fournisseur faisait
+  // basculer TOUT le site en rendu navigateur sur les pages 404, et une
+  // frontière Suspense autour du site empêchait les vraies redirections 308 et
+  // les vrais statuts 404. Les pages indexables n'utilisent que le chemin.
+  const [qs, setQs] = useState('');
+  const searchParams = useMemo(() => new URLSearchParams(qs), [qs]);
 
   const wbp = useMemo(() => { const w = buildWbp(catalog); if (settings.whatsapp) w.WHATSAPP = settings.whatsapp; return w; }, [catalog, settings.whatsapp]);
   // La langue vient de l'URL (/ar/…, /en/…, français à la racine) : chaque
@@ -215,6 +222,7 @@ export default function AppProvider({ catalog, settings = {}, ai = null, lang = 
 
   return (
     <AppCtx.Provider value={ctx}>
+      <Suspense fallback={null}><SearchSync onChange={setQs} /></Suspense>
       <Header />
       <div className="page-shell">{children}</div>
       <Footer />
@@ -224,4 +232,12 @@ export default function AppProvider({ catalog, settings = {}, ai = null, lang = 
       {ai && <AiChat config={ai} />}
     </AppCtx.Provider>
   );
+}
+
+/** Relaie les paramètres d'URL au fournisseur (voir le commentaire de qs). */
+function SearchSync({ onChange }) {
+  const sp = useSearchParams();
+  const v = sp.toString();
+  useEffect(() => { onChange(v); }, [v, onChange]);
+  return null;
 }
