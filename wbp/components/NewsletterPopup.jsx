@@ -1,8 +1,12 @@
 'use client';
 // ============================================================================
-// Pop-up newsletter — s'affiche une fois à l'ouverture du site.
+// Pop-up newsletter — s'affiche une fois, quand le visiteur s'intéresse au site.
 // ----------------------------------------------------------------------------
-//  • apparaît après un court délai (réglable dans /admin/settings)
+//  • jamais sur la première page vue en arrivant (Google pénalise sur mobile les
+//    fenêtres qui couvrent le contenu juste après un clic depuis la recherche) :
+//    il faut une 2e page vue dans la session, ou une lecture à plus de 60 % de la page
+//  • jamais pour les robots et les outils de mesure (Googlebot, PageSpeed…)
+//  • apparaît ensuite après un court délai (réglable dans /admin/settings)
 //  • ne revient pas avant N jours après une fermeture, et jamais après une
 //    inscription réussie (mémorisé dans localStorage)
 //  • fermeture : croix, clic sur le fond, ou touche Échap ; focus piégé dans la
@@ -14,6 +18,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useApp } from '@/components/ctx';
 import { Icon } from '@/components/primitives';
 import { subscribeNewsletter } from '@/app/actions';
+import { usePathname } from 'next/navigation';
 
 const KEY = 'wbp_nlpop';
 
@@ -44,16 +49,39 @@ export default function NewsletterPopup() {
   const restoreFocus = useRef(null);
 
   const pick = (obj, fb = '') => (obj && (obj[lang] || obj.fr)) || fb;
+  const pathname = usePathname();
+  const [engaged, setEngaged] = useState(false);
+
+  // ---- Intérêt du visiteur : 2e page vue, ou page lue à plus de 60 % -------
+  useEffect(() => {
+    try {
+      const k = 'wbp_nlpop_pages';
+      const seen = new Set(JSON.parse(sessionStorage.getItem(k) || '[]'));
+      seen.add(pathname);
+      sessionStorage.setItem(k, JSON.stringify([...seen].slice(-20)));
+      if (seen.size >= 2) setEngaged(true);
+    } catch { /* stockage indisponible : on attend la lecture de la page */ }
+  }, [pathname]);
+  useEffect(() => {
+    if (engaged) return;
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      if (h > 0 && window.scrollY / h > 0.6) setEngaged(true);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [engaged]);
 
   // ---- Déclenchement -------------------------------------------------------
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !engaged) return;
+    if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|pagespeed/i.test(navigator.userAgent || '')) return;
     const st = readState();
     if (st.subscribed) return;                                  // déjà inscrit
     if (st.closedAt && days > 0 && Date.now() - st.closedAt < days * 864e5) return;
     const timer = setTimeout(() => setOpen(true), delay);
     return () => clearTimeout(timer);
-  }, [enabled, delay, days]);
+  }, [enabled, engaged, delay, days]);
 
   const close = useCallback((remember = true) => {
     setOpen(false);

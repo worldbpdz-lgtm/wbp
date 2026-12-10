@@ -286,7 +286,7 @@ export default function SettingsScreen({ settings, clients = [] }) {
             note="Désactivez-le sans perdre vos textes."
           />
           <NumberInput
-            label="Délai avant affichage (secondes)"
+            label="Délai avant affichage, dès la 2e page vue (secondes)"
             value={pop.delay}
             onChange={setP1('delay')}
             decimal

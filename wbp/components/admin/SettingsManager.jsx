@@ -142,7 +142,7 @@ export default function SettingsManager({ settings, clients, qrSection = null })
           <div className="adm-split-main">
             <div className="adm-form">
               <div className="adm-grid2">
-                <label>Délai avant affichage (secondes)
+                <label>Délai avant affichage, dès la 2e page vue (secondes)
                   <input type="number" step="0.1" min="0.3" max="30" value={pop.delay} onChange={setP('delay')} />
                 </label>
                 <label>Ne pas réafficher pendant (jours)
