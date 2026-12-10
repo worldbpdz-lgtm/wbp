@@ -47,7 +47,7 @@ img{max-width:100%}
 
 /* page transition */
 .page-shell{animation:pageIn .5s cubic-bezier(.22,1,.36,1)}
-@keyframes pageIn{from{opacity:0; transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pageIn{from{transform:translateY(8px)}to{transform:none}} /* pas d'opacité 0 : sinon Google ne mesure pas le LCP */
 
 /* ===== Buttons ===== */
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:9px; border:1px solid transparent;
