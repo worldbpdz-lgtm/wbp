@@ -2,7 +2,7 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 :root{
-  --accent:#FF5A1F; --accent-ink:#fff;
+  --accent:#FF5A1F; --accent-ink:#fff; --accent-text:#B93D0A;
   --radius:18px; --radius-sm:calc(var(--radius)*.55); --radius-lg:calc(var(--radius)*1.5);
   --maxw:1500px; --motion-scale:1;
   --font-display:'Space Grotesk'; --font-body:'Manrope';
@@ -19,6 +19,7 @@ html{-webkit-text-size-adjust:100%}
   --accent-glow:color-mix(in oklab, var(--accent) 40%, transparent);
 }
 [data-theme="dark"]{
+  --accent-text:var(--accent);
   --bg:#0B0A0C; --surface:#151316; --surface-2:#1E1B20; --surface-3:#272329;
   --ink:#F4F0EB; --ink-2:#A79E97; --ink-3:#8F8780;
   --line:rgba(255,255,255,.11); --line-2:rgba(255,255,255,.06);
@@ -78,9 +79,10 @@ img{max-width:100%}
 .btn[disabled]{opacity:.45; pointer-events:none}
 
 .kicker{display:inline-flex; align-items:center; gap:7px; font-family:var(--font-display); font-size:12.5px;
-  font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--accent);
+  font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-text);
   padding:6px 12px; border-radius:999px; background:var(--accent-soft); margin-bottom:18px; white-space:nowrap}
 [dir="rtl"] .kicker{letter-spacing:.04em}
+.hero .kicker{color:var(--accent)} /* fond sombre : orange de marque, déjà lisible */
 
 /* ===== Section heading ===== */
 .sec{padding:clamp(54px,8vw,100px) 0}
@@ -133,7 +135,7 @@ img{max-width:100%}
 .pcard:hover .pcard-quick{opacity:1; transform:none}
 .pcard-quick:hover{background:var(--accent); color:#fff; border-color:transparent}
 .pcard-body{padding:16px 18px 18px; display:flex; flex-direction:column; gap:7px; flex:1}
-.pcard-cat{font-family:var(--font-display); font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent)}
+.pcard-cat{font-family:var(--font-display); font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent-text)}
 .pcard-title{font-size:15.5px; font-weight:600; line-height:1.28; letter-spacing:-.01em; color:var(--ink);
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.5em}
 .pcard-meta{display:flex; align-items:center; gap:8px; margin-top:auto}

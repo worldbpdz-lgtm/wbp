@@ -19,7 +19,7 @@ export default function CartDrawer() {
   return (
     <>
       <div className={`scrim ${cartOpen ? 'show' : ''}`} onClick={() => setCartOpen(false)} />
-      <aside className={`cart-drawer ${cartOpen ? 'open' : ''}`} aria-hidden={!cartOpen}>
+      <aside className={`cart-drawer ${cartOpen ? 'open' : ''}`} aria-hidden={!cartOpen} inert={!cartOpen}>
         <div className="cart-hd">
           <h3><Icon name="cart" size={18} /> {t('cart')} <span className="cart-hd-n">{count}</span></h3>
           <button className="icon-btn" onClick={() => setCartOpen(false)} aria-label="Close"><Icon name="close" size={18} /></button>
