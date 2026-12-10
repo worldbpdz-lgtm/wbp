@@ -33,20 +33,20 @@ export default function Footer() {
         </div>
         <div className="ftr-cols">
           <div className="ftr-col">
-            <h4>{t('foot_shop')}</h4>
+            <h2 className="ftr-h">{t('foot_shop')}</h2>
             {wbp.categories.map((c) => (
               <Go key={c.id} to="catalog" params={{ cat: c.id }}>{c[lang] || c.fr}</Go>
             ))}
           </div>
           <div className="ftr-col">
-            <h4>{t('foot_company')}</h4>
+            <h2 className="ftr-h">{t('foot_company')}</h2>
             <Go to="about">{t('nav_about')}</Go>
             <Go to="brands">{t('nav_brands')}</Go>
             <Go to="contact">{t('nav_contact')}</Go>
             <Go to="catalog">{t('nav_catalog')}</Go>
           </div>
           <div className="ftr-col ftr-news">
-            <h4>{t('foot_newsletter')}</h4>
+            <h2 className="ftr-h">{t('foot_newsletter')}</h2>
             <p>{t('foot_news_sub')}</p>
             {sub ? (
               <p className="ftr-news-ok"><Icon name="check" size={15} /> {already ? t('nl_already') : t('foot_check_email')}</p>

@@ -136,7 +136,7 @@ export default function Header() {
           </div>
         </div>
         {mSearch && <div className="hdr-msearch"><SearchBar variant="mobile" /></div>}
-        <div className={`hdr-drawer ${menu ? 'open' : ''}`}>
+        <div className={`hdr-drawer ${menu ? 'open' : ''}`} inert={!menu}>
           {links.map(([v, label]) => (
             <Go key={v} to={v} className={`drawer-link ${route.view === v ? 'active' : ''}`} onClick={() => setMenu(false)}>
               {label}<Icon name="chevright" size={16} />

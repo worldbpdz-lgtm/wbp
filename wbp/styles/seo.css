@@ -61,3 +61,12 @@ html[lang="ar"]{--font-display:'Cairo'; --font-body:'Tajawal'}
 .page-404-alt{margin-top:22px; display:grid; gap:6px}
 .page-404-alt p{font-size:14px}
 .page-404-alt a{color:var(--accent); text-decoration:none; font-weight:600}
+
+/* Accessibilité (PageSpeed) : zones tactiles ≥ 24 px, tiroir fermé hors du clavier */
+.crumbs a{display:inline-block; padding-block:4px; margin-block:-4px}
+div.pp-dots{gap:0; bottom:6px}
+.pp-dots .pp-dot{position:relative; width:24px; height:24px; background:none}
+.pp-dots .pp-dot::before{content:""; position:absolute; top:50%; left:50%; width:7px; height:7px; border-radius:999px; transform:translate(-50%,-50%); background:color-mix(in oklab, var(--ink) 26%, transparent); transition:width .22s, background .22s}
+.pp-dots .pp-dot.on{width:30px; background:none}
+.pp-dots .pp-dot.on::before{width:22px; background:var(--accent)}
+.hdr-drawer:not(.open){visibility:hidden; transition:max-height .35s ease, visibility 0s linear .35s}

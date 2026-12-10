@@ -410,7 +410,7 @@ function ReviewSystem({ product, initialReviews }) {
             </div>
             <div className="rv-sort">
               <Icon name="layers" size={14} />
-              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+              <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label={t('sort_by')}>
                 <option value="recent">{t('sort_recent')}</option>
                 <option value="helpful">{t('sort_helpful')}</option>
                 <option value="high">{t('sort_high')}</option>
@@ -433,7 +433,7 @@ function ReviewSystem({ product, initialReviews }) {
                     <span className="rv-date">{new Date(r.date).toLocaleDateString(t.lang === 'ar' ? 'ar' : (t.lang === 'en' ? 'en-GB' : 'fr-FR'), { year: 'numeric', month: 'short', day: 'numeric' })}</span>
                   </div>
                   <div className="rv-item-stars"><Stars value={r.rating} size={14} /></div>
-                  {r.title && <h4 className="rv-item-title">{r.title}</h4>}
+                  {r.title && <h3 className="rv-item-title">{r.title}</h3>}
                   <p className="rv-item-body">{r.body}</p>
                   <div className="rv-item-foot">
                     <span className="rv-helpq">{t('was_helpful')}</span>
@@ -575,7 +575,7 @@ export default function Product({ product, initialReviews, about = '' }) {
           </div>
         </div>
         <div className="pp-tabs-wrap">
-          <div className="pp-tabs">
+          <div className="pp-tabs" role="tablist">
             {['overview', 'specifications', 'documents'].map((tb) => (<button key={tb} type="button" role="tab" aria-selected={tab === tb} aria-controls={`pp-panel-${tb}`} className={`pp-tab ${tab === tb ? 'on' : ''}`} onClick={() => setTab(tb)}>{t(tb)}</button>))}
           </div>
           <div className="pp-tab-body">
